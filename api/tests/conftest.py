@@ -16,3 +16,10 @@ def store(request):
     if request.param == "memory":
         return MemoryStore()
     return CosmosStore(os.environ["COSMOS_ENDPOINT"], os.environ["COSMOS_KEY"], "quotelens-test")
+
+
+@pytest.fixture(autouse=True)
+def no_real_extraction(monkeypatch):
+    """Tests never call Azure, even if the shell has the extraction settings."""
+    for name in ("EXTRACTION_ENDPOINT", "EXTRACTION_DEPLOYMENT", "EXTRACTION_KEY"):
+        monkeypatch.delenv(name, raising=False)

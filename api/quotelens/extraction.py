@@ -1,9 +1,11 @@
-"""Mock of Azure Document Intelligence, using the prototype's three sample quotes.
+"""Turn an uploaded PDF into an ExtractedQuote.
 
-Swap extract_quote's body for the real call and keep its signature and return type.
+With the EXTRACTION_ settings the PDF is read by a model (ai_extraction.py). Without them
+the prototype's three sample quotes are returned, so tests and local runs need no Azure.
 """
 from __future__ import annotations
 
+from . import ai_extraction
 from .models import ExtractedQuote
 
 _included = lambda amount=None, detail="": {"status": "included", "amount": amount, "detail": detail}
@@ -37,6 +39,12 @@ SAMPLES = [
 ]
 
 
+def extraction_source() -> str:
+    return "model" if ai_extraction.is_configured() else "mock"
+
+
 def extract_quote(file_name: str, pdf: bytes, position: int = 0) -> ExtractedQuote:
     """Return the fields found in a PDF. The mock ignores the file and picks a sample by position."""
+    if ai_extraction.is_configured():
+        return ai_extraction.extract_with_model(file_name, pdf)
     return ExtractedQuote.model_validate(SAMPLES[position % len(SAMPLES)])

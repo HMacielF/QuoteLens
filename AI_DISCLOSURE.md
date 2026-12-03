@@ -199,6 +199,33 @@ Every statement in the handoff documents was checked against the code, Git histo
 issues and the Azure resource group on November 20. API tests (21) and web app tests (9) passed,
 and the site and API responded after the cleanup. Hugo is responsible for this work as submitted.
 
+## Hugo Maciel Fraga: December 2, 2026 (real PDF extraction)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- `api/quotelens/ai_extraction.py` (reads a PDF with the gpt-5.4-mini deployment), the changes to
+  `extraction.py` and `service.py`, `api/tests/test_extraction.py`, test isolation in `conftest.py`,
+  `api/scripts/score_extraction.py`, `samples/expected.json` and the settings example
+- Granted Hugo's account the Cognitive Services OpenAI User role on `quotelens-rg-resource-4538`,
+  after Hugo approved it
+- Ran the tests, the accuracy scorer and a local upload through the web app. Nothing was deployed
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Are you able to fix things so the application works? Look at the branches and tell me what we have."
+2. "Proceed and take over."
+3. "Can you test it live?"
+4. "Please commit this and open a pull request."
+
+### Checks and responsibility
+
+API tests (25) passed. The scorer checks contractor, total and square footage; service statuses were
+spot-checked on the repository samples only. Hugo is responsible for this work as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.
