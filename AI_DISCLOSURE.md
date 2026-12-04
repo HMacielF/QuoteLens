@@ -366,3 +366,11 @@ fallback with mocked Azure responses.
 Adela then authorized live verification. Codex ran one successful Document Intelligence
 analysis of the Architecture Stones sample and combined it with the previously saved
 Content Understanding response. The hosted upload route was not deployed or tested.
+
+Kristi added a test user record to the cosmo db: {
+  "id": "user-001",
+  "username": "kristi",
+  "email": "kristi@example.com",
+  "passwordHash": "HASHED_PASSWORD",
+  "createdAt": "2026-11-20T12:00:00Z"
+}
