@@ -1,22 +1,26 @@
 """The API's behavior, kept separate from HTTP so it can be tested directly."""
 from __future__ import annotations
 
+import logging
+import os
+
 from .comparison import build_results
 from .extraction import extract_quote
 from .files import LINK_MINUTES, FileStore, pdf_path
+from .ingestion import IngestionError, MAX_PDF_BYTES, extract_review_draft
 from .models import (
     MAX_QUOTES_PER_COMPARISON,
     MIN_QUOTES_PER_COMPARISON,
     Comparison,
     ComparisonStatus,
     ConfirmQuoteRequest,
+    ExtractedQuote,
+    ExtractionReviewFlag,
     Quote,
     QuoteStatus,
     now_iso,
 )
 from .store import Store
-
-MAX_PDF_BYTES = 20 * 1024 * 1024
 
 
 class ApiError(Exception):
@@ -67,7 +71,10 @@ def add_quote(store: Store, files: FileStore, user_id: str, comparison_id: str, 
     if position >= MAX_QUOTES_PER_COMPARISON:
         raise ApiError(409, f"A comparison can hold up to {MAX_QUOTES_PER_COMPARISON} quotes")
 
-    quote = Quote(userId=user_id, comparisonId=comparison_id, fileName=file_name)
+    mode = os.getenv("QUOTELENS_EXTRACTION_MODE", "mock").strip().lower()
+    if mode not in ("mock", "content_understanding"):
+        raise ApiError(503, "Quote extraction is unavailable because its mode is misconfigured.")
+    quote = Quote(userId=user_id, comparisonId=comparison_id, fileName=file_name, extractionSource=mode)
     quote.pdfBlobPath = pdf_path(user_id, comparison_id, quote.id)
     files.save(quote.pdfBlobPath, pdf)  # before the record, so a saved quote always has its file
     store.save_quote(quote)
@@ -76,7 +83,22 @@ def add_quote(store: Store, files: FileStore, user_id: str, comparison_id: str, 
     store.save_comparison(comparison)
 
     try:
-        extracted = extract_quote(file_name, pdf, position)
+        if mode == "content_understanding":
+            extracted, draft = extract_review_draft(pdf)
+            quote.extractionReviewFlags = [
+                ExtractionReviewFlag.model_validate(flag) for flag in draft["review_flags"][:100]
+            ]
+            currency = draft["pricing"]["currency"]
+            if currency and currency != "USD":
+                quote.extractionReviewFlags.append(
+                    ExtractionReviewFlag(field="CurrencyCode", reason="unsupported_comparison_currency")
+                )
+        else:
+            extracted = extract_quote(file_name, pdf, position)
+    except IngestionError as error:
+        logging.warning("Content Understanding could not read a QuoteLens upload: %s", error)
+        extracted = ExtractedQuote()
+        quote.extractionError = "Automatic extraction could not read this PDF. Open the PDF and enter the quote details manually."
     except Exception:
         quote.status = QuoteStatus.failed
         store.save_quote(quote)

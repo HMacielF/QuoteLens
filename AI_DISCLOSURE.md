@@ -202,3 +202,49 @@ and the site and API responded after the cleanup. Hugo is responsible for this w
 ## Other team members
 
 Add your own entries here, with the tool and prompts.
+
+## Adela Wallis: countertop estimate ingestion (Nov 20)
+
+- **Tool:** OpenAI Codex (GPT-6)
+- **Date:** November 20, 2026
+- **Used for:** Python ingestion, Azure REST research, tests, and team setup documentation
+
+### What Codex produced
+
+A Content Understanding PDF client, a local CLI, draft normalization and validation, a backend
+adapter, a synthetic response fixture, pytest coverage, and an ingestion guide.
+
+### Prompt
+
+Summary of the supplied “QuoteLens — Complete Data/AI Ingestion Pipeline” brief: inspect the
+team repository and Azure setup, identify the analyzer service, implement secure CLI/Python
+PDF analysis and raw output, normalize countertop estimates and flag uncertain values, preserve
+the existing user confirmation flow, and document and test the work without paid calls or
+Azure changes before approval.
+
+### Checks and responsibility
+
+The existing and new API tests and the offline CLI demo were run locally. After Adela
+approved the live run and supplied the Azure configuration file, one live analysis of the
+Architecture Stones sample succeeded. Codex checked the saved response, added coverage for
+the analyzer's nested prices, and reran normalization locally against the saved response.
+Adela can review the changes and the analyzer contract before submitting the work.
+
+### App integration follow-up
+
+**Prompt:** “complete the app integration”
+
+Codex wired the Functions upload route to the Content Understanding client, added review
+feedback and manual entry on analyzer failure, and tested the route through confirmation
+and comparison using mocked Azure analysis. The React tests and production build were
+run locally. The app integration was not deployed to Azure.
+
+### Document Intelligence follow-up
+
+Adela asked to use both Content Understanding and Document Intelligence. Codex added the
+optional invoice fallback, displayed extraction disagreements in review, and tested the
+fallback with mocked Azure responses.
+
+Adela then authorized live verification. Codex ran one successful Document Intelligence
+analysis of the Architecture Stones sample and combined it with the previously saved
+Content Understanding response. The hosted upload route was not deployed or tested.

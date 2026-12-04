@@ -6,7 +6,11 @@
     "ALLOW_DEV_USER": "true",
     "COSMOS_ENDPOINT": "",
     "COSMOS_KEY": "",
-    "COSMOS_DATABASE": "quotelens"
+    "COSMOS_DATABASE": "quotelens",
+    "QUOTELENS_EXTRACTION_MODE": "mock",
+    "QUOTELENS_CU_ENDPOINT": "",
+    "QUOTELENS_CU_ANALYZER_ID": "",
+    "QUOTELENS_DI_ENDPOINT": ""
   },
   "Host": { "CORS": "http://localhost:5173" }
 }

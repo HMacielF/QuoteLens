@@ -61,11 +61,10 @@ also gain material, color, edge, date, notes and a `status` for the Processing s
 
 ## What each teammate needs
 
-- **Adela (extraction):** replace the body of `extract_quote` in `quotelens/extraction.py` with
-  the Document Intelligence call, keeping its signature. It returns `ExtractedQuote` in
-  `quotelens/models.py`. Fields it can't find stay empty, and services stay `not_specified`.
-- **Crislen (frontend):** point `js/api.js` at these routes. Until Entra is in, send
-  `x-user-id` locally. Port 5173 is already allowed for CORS.
+- **Adela (extraction):** enable the existing Azure Content Understanding analyzer with
+  `QUOTELENS_EXTRACTION_MODE=content_understanding`. See the [ingestion guide](../docs/INGESTION.md).
+- **Crislen (frontend):** set `VITE_API_BASE` when building the web app for the real API.
+  Locally, `VITE_DEV_USER` supplies the development identity.
 - **Kristi (infrastructure):** the Function App needs Python 3.12 on Linux, `COSMOS_ENDPOINT`,
   `COSMOS_DATABASE`, and App Service authentication on with Entra External ID.
   In Azure, leave `COSMOS_KEY` unset: the app signs in to Cosmos with its managed identity, which
@@ -76,11 +75,14 @@ also gain material, color, edge, date, notes and a `status` for the Processing s
 
 ## Mocked or not done yet
 
-- Extraction returns the prototype's three sample quotes and never reads the PDF. These quotes
-  have `extractionSource: "mock"`.
-- Extraction runs inside the upload request, so `status` only ever shows the end state. It will
-  matter once extraction runs in the background.
+- The default mock mode returns the prototype's sample quotes with `extractionSource: "mock"`.
+- Live extraction waits within the upload request. Background processing is not configured.
 - Entra sign-in is written but untested until it is deployed. Locally, `x-user-id` stands in.
 - Upload files one at a time. Two uploads at once to the same comparison can overwrite its
   `quoteIds` or pass the 5-quote limit until writes check Cosmos ETags.
 - Nothing is deployed to Azure yet.
+
+## PDF ingestion CLI
+
+See the [ingestion guide](../docs/INGESTION.md) for Azure Content Understanding setup,
+the offline normalization demo, and the backend review adapter.

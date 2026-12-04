@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout.jsx';
 import { ErrorNotice, Loading, MockExtractionNotice, Pill } from '../components/ui.jsx';
@@ -41,6 +42,12 @@ export default function Processing() {
   // Reload from the API whenever the job advances, so the page also works after a refresh.
   const progressKey = job ? job.files.map((f) => f.status).join() + job.done : 'none';
   const comparison = useLoad(() => api.getComparison(id), [api, id, progressKey]);
+  const waitingOnServer = (!job || job.done) && comparison.data?.quotes.some((q) => q.status === 'reading');
+  useEffect(() => {
+    if (!waitingOnServer || comparison.loading) return;
+    const timer = setTimeout(comparison.reload, 2000);
+    return () => clearTimeout(timer);
+  }, [waitingOnServer, comparison.loading, comparison.reload]);
 
   if (comparison.loading && !comparison.data) return <AppLayout crumbs={[['My Comparisons', '/comparisons']]} width={880}><Loading /></AppLayout>;
   if (comparison.error && !comparison.data) {
@@ -52,7 +59,7 @@ export default function Processing() {
   const saved = c.quotes.map((q) => ({ key: q.id, name: q.fileName, status: q.status, error: '', extractionSource: q.extractionSource }));
   const pending = job ? job.files.filter((f) => f.status === 'queued' || f.status === 'uploading' || f.status === 'failed') : [];
   const rows = saved.concat(pending.map((f, i) => ({ key: `job-${i}`, ...f })));
-  const working = rows.filter((r) => r.status === 'queued' || r.status === 'uploading').length;
+  const working = rows.filter((r) => r.status === 'queued' || r.status === 'uploading' || r.status === 'reading').length;
   const failed = rows.filter((r) => r.status === 'failed');
   const ready = rows.filter((r) => r.status === 'details_ready' || r.status === 'confirmed').length;
   const total = rows.length;
