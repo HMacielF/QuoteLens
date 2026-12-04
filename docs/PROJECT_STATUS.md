@@ -21,6 +21,9 @@ day. Update this file when the status changes, and keep the date current.
 matched 5/5 repository samples on contractor, total and square footage; upload to comparison worked
 locally and in the live site's demo mode. Sign-in (#7) is being worked on by Kristi.
 
+**Temporary demo access (2026-12-04):** `DEMO_PASSCODE` on `quotelens-api-hmf` lets the website use the
+real API as one shared user. It is not real sign-in. Remove the setting and the code when #7 is done.
+
 ## Partly done
 
 | Area | State | Issue |

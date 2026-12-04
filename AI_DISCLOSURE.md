@@ -297,6 +297,26 @@ Edited for clarity and grammar; the meaning is unchanged.
 
 Hugo is responsible for this work as submitted.
 
+## Hugo Maciel Fraga: December 4, 2026 (temporary demo passcode)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- A temporary shared passcode for the API (`DEMO_PASSCODE` setting), the passcode form on the sign-in
+  page, tests, and the website build pointed at the deployed API
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "We will use the real application for the demo, not a local one."
+2. "Let's use a temporary passcode."
+
+### Checks and responsibility
+
+API and web app tests and the web build were run. Hugo is responsible for this work as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.

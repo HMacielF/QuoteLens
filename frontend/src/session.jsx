@@ -36,6 +36,11 @@ export function SessionProvider({ children }) {
     api: session ? apiFor(session) : null,
     signInDemo: () => update({ mode: 'demo', userId: 'demo-user', name: 'Demo User', email: '', since: new Date().toISOString() }),
     signInDev: () => update({ mode: 'live', userId: DEV_USER, devUser: DEV_USER, name: DEV_USER, email: '', since: new Date().toISOString() }),
+    signInPasscode: async (passcode) => {
+      const next = { mode: 'live', userId: 'demo-shared', passcode, name: 'Class Demo', email: '', since: new Date().toISOString() };
+      await apiFor(next).listQuotes(); // throws if the API rejects the passcode
+      update(next);
+    },
     updateProfile: (changes) => update({ ...session, ...changes }),
     signOut: () => update(null),
   }), [session, update]);

@@ -1,6 +1,7 @@
 """QuoteLens HTTP API. Routes are thin; behavior lives in quotelens/service.py."""
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 import os
@@ -34,6 +35,18 @@ def files() -> FileStore:
     return _files
 
 
+# TEMPORARY, for class demos until real sign-in (#7) is in: everyone who has the passcode shares
+# one account. It is off unless the DEMO_PASSCODE app setting exists. Delete the setting to turn
+# it off, and remove this code once sign-in works. Never commit the passcode.
+DEMO_USER = "demo-shared"
+
+
+def demo_passcode_matches(req: func.HttpRequest) -> bool:
+    expected = os.environ.get("DEMO_PASSCODE", "")
+    given = req.headers.get("x-demo-passcode") or ""
+    return bool(expected) and hmac.compare_digest(given.encode(), expected.encode())
+
+
 def user_id(req: func.HttpRequest) -> str:
     """Who is calling. Azure sets this header after Entra sign-in and overwrites any client value,
     but only with App Service authentication on, so it is ignored otherwise."""
@@ -41,7 +54,9 @@ def user_id(req: func.HttpRequest) -> str:
         principal = req.headers.get("x-ms-client-principal-id")
         if principal:
             return principal
-    elif os.environ.get("ALLOW_DEV_USER") == "true" and req.headers.get("x-user-id"):
+    if demo_passcode_matches(req):
+        return DEMO_USER
+    if os.environ.get("WEBSITE_AUTH_ENABLED", "").lower() != "true" and os.environ.get("ALLOW_DEV_USER") == "true" and req.headers.get("x-user-id"):
         return req.headers["x-user-id"]
     raise ApiError(401, "Sign in required")
 

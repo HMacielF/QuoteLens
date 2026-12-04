@@ -12,7 +12,10 @@ const POINTS = [
 ];
 
 export default function Login() {
-  const { session, signInDemo, signInDev } = useSession();
+  const { session, signInDemo, signInDev, signInPasscode } = useSession();
+  const [passcode, setPasscode] = useState('');
+  const [error, setError] = useState('');
+  const [checking, setChecking] = useState(false);
   const navigate = useNavigate();
   const [tab, setTab] = useState('signin');
   if (session) return <Navigate to="/dashboard" replace />;
@@ -24,6 +27,19 @@ export default function Login() {
   const dev = () => {
     signInDev();
     navigate('/dashboard');
+  };
+
+  const enter = async (event) => {
+    event.preventDefault();
+    setChecking(true);
+    setError('');
+    try {
+      await signInPasscode(passcode.trim());
+      navigate('/dashboard');
+    } catch (e) {
+      setError(e.status === 401 ? 'That passcode was not accepted.' : e.message);
+      setChecking(false);
+    }
   };
 
   const isSignIn = tab === 'signin';
@@ -74,6 +90,15 @@ export default function Login() {
           <div className="row" style={{ gap: 12, color: 'var(--slate-500)', fontSize: 13, flexWrap: 'nowrap' }}>
             <span style={{ flex: 1, height: 1, background: 'var(--slate-200)' }} />or<span style={{ flex: 1, height: 1, background: 'var(--slate-200)' }} />
           </div>
+          {API_BASE && (
+            <form className="stack" style={{ gap: 8 }} onSubmit={enter}>
+              <label htmlFor="demo-passcode" className="small strong">Class demo passcode</label>
+              <input id="demo-passcode" type="password" autoComplete="off" value={passcode} onChange={(e) => setPasscode(e.target.value)} style={{ padding: '10px 12px', border: '1px solid var(--slate-300)', borderRadius: 8, font: 'inherit' }} />
+              {error && <p className="small" role="alert" style={{ color: 'var(--red)' }}>{error}</p>}
+              <button type="submit" className="btn btn-lg btn-primary" disabled={!passcode.trim() || checking}>{checking ? 'Checking…' : 'Use the live app'}</button>
+              <p className="small muted">Temporary. PDFs are uploaded to Azure and read there. Everyone with the passcode sees the same data, so use sample quotes only.</p>
+            </form>
+          )}
           <button type="button" className="btn btn-lg btn-dark" onClick={demo}><Icon name="user" />Continue as Demo User</button>
           <p className="small muted" style={{ lineHeight: 1.5 }}>The demo account runs in this browser with sample extraction. Nothing you upload leaves your computer.</p>
           {API_BASE && DEV_USER && (
