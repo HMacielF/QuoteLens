@@ -50,6 +50,8 @@ jobs:
       - name: npm install, build, and test
         if: hashFiles('frontend/package.json') != ''
         working-directory: ./frontend
+        env:
+          VITE_API_BASE: https://quotelens-api-hmf.azurewebsites.net/api
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
           npm run build --if-present

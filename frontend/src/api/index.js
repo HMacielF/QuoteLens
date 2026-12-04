@@ -10,10 +10,10 @@ const cache = new Map();
 
 // One interface, two backends: the session decides which one a page talks to.
 export function apiFor(session) {
-  const id = `${session.mode}:${session.userId}`;
+  const id = `${session.mode}:${session.userId}:${session.passcode || ''}`;
   if (!cache.has(id)) {
     cache.set(id, session.mode === 'live'
-      ? createLiveApi({ base: API_BASE, devUser: session.devUser })
+      ? createLiveApi({ base: API_BASE, devUser: session.devUser, passcode: session.passcode })
       : createDemoApi({ userId: session.userId }));
   }
   return cache.get(id);
