@@ -1,9 +1,10 @@
-// Sign-in with Firebase Authentication. These three values identify the Firebase project and
+// Sign-in with Firebase Authentication. These values identify the Firebase project and
 // are public by design; they are not secrets. Without them, Google sign-in is hidden.
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
 };
 
 export const FIREBASE_ENABLED = Boolean(config.apiKey && config.authDomain && config.projectId);
