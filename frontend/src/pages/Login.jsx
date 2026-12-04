@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Icon } from '../icons.jsx';
 import { API_BASE, DEV_USER } from '../api/index.js';
 import { useSession } from '../session.jsx';
+import { FIREBASE_ENABLED, preloadFirebase } from '../auth/firebase.js';
 import './login.css';
 
 const POINTS = [
@@ -12,12 +13,13 @@ const POINTS = [
 ];
 
 export default function Login() {
-  const { session, signInDemo, signInDev, signInPasscode } = useSession();
+  const { session, signInDemo, signInDev, signInPasscode, signInGoogle } = useSession();
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
   const navigate = useNavigate();
   const [tab, setTab] = useState('signin');
+  useEffect(() => { preloadFirebase(); }, []);
   if (session) return <Navigate to="/dashboard" replace />;
 
   const demo = () => {
@@ -41,6 +43,19 @@ export default function Login() {
       setChecking(false);
     }
   };
+
+  const google = async () => {
+    setChecking(true);
+    setError('');
+    try {
+      await signInGoogle();
+      navigate('/dashboard');
+    } catch (e) {
+      if (e.code !== 'auth/popup-closed-by-user') setError(e.status === 401 ? 'The API did not accept this sign-in.' : 'Sign-in did not finish. Allow pop-ups and try again.');
+      setChecking(false);
+    }
+  };
+  const canGoogle = Boolean(API_BASE) && FIREBASE_ENABLED;
 
   const isSignIn = tab === 'signin';
   return (
@@ -78,12 +93,13 @@ export default function Login() {
                 {isSignIn ? 'Sign in to see your quote comparisons.' : 'Free to start. Your quotes stay private to your account.'}
               </p>
             </div>
-            <button type="button" className="btn btn-lg btn-primary" disabled aria-describedby="entra-note">
-              {isSignIn ? 'Sign in with Microsoft' : 'Create account with Microsoft'}
+            <button type="button" className="btn btn-lg btn-primary" disabled={!canGoogle || checking} onClick={google}>
+              {isSignIn ? 'Sign in with Google' : 'Create account with Google'}
             </button>
-            <p id="entra-note" className="notice notice-plain" style={{ fontSize: 13 }}>
+            {canGoogle && error && <p className="small" role="alert" style={{ color: 'var(--red)' }}>{error}</p>}
+            <p className="notice notice-plain" style={{ fontSize: 13 }}>
               <Icon name="lock" />
-              <span>Accounts use Microsoft Entra External ID, which is still being set up. Until it is ready, use the demo account below. QuoteLens never asks for your password directly.</span>
+              <span>{canGoogle ? 'Google checks your password. QuoteLens never sees it.' : 'Sign-in is still being set up. Until it is ready, use the demo account below.'}</span>
             </p>
           </div>
 

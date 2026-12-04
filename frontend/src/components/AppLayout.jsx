@@ -91,7 +91,7 @@ function Bell() {
 export function AppLayout({ crumbs = [], children, width = 1120 }) {
   const { session, signOut } = useSession();
   const navigate = useNavigate();
-  const accountType = session.mode === 'demo' ? 'Demo account' : 'Local API';
+  const accountType = session.mode === 'demo' ? 'Demo account' : session.provider === 'firebase' ? 'Google account' : session.passcode ? 'Class demo' : 'Local API';
   const logOut = () => {
     signOut();
     navigate('/');

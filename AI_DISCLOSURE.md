@@ -317,6 +317,25 @@ Edited for clarity and grammar; the meaning is unchanged.
 
 API and web app tests and the web build were run. Hugo is responsible for this work as submitted.
 
+## Hugo Maciel Fraga: December 4, 2026 (Google sign-in with Firebase)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- Firebase ID token verification in the API with tests, Google sign-in in the web app, and the
+  build variables in the deploy workflow
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "We need sign-in authentication in our app. Use Firebase or another free service and make it work."
+
+### Checks and responsibility
+
+API and web app tests and the web build were run. Hugo is responsible for this work as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.
