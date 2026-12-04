@@ -378,6 +378,27 @@ Edited for clarity and grammar; the meaning is unchanged.
 The new test failed before the fix and passed after it; web tests and the build were run. Hugo is
 responsible for this work as submitted.
 
+## Hugo Maciel Fraga: December 4, 2026 (redacted sample quotes)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- Redacted copies of countertop quotes (with PyMuPDF), grouped by job in `samples/redacted/`, and
+  their README
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Add the other quotes to GitHub, in subfolders by type of quote."
+2. "Proceed with redacted copies, then add them."
+
+### Checks and responsibility
+
+The AI checked page images and scanned the text for names and contact details. Hugo approved the
+files for publication and is responsible for this work as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.
