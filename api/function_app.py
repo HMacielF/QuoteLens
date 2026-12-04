@@ -14,6 +14,7 @@ from quotelens import service
 from quotelens.models import ConfirmQuoteRequest, CreateComparisonRequest
 from quotelens.service import ApiError
 from quotelens.files import FileStore, files_from_env
+from quotelens.firebase_auth import firebase_user_id
 from quotelens.store import Store, store_from_env
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
@@ -54,6 +55,8 @@ def user_id(req: func.HttpRequest) -> str:
         principal = req.headers.get("x-ms-client-principal-id")
         if principal:
             return principal
+    if signed_in := firebase_user_id(req.headers.get("authorization") or ""):
+        return signed_in
     if demo_passcode_matches(req):
         return DEMO_USER
     if os.environ.get("WEBSITE_AUTH_ENABLED", "").lower() != "true" and os.environ.get("ALLOW_DEV_USER") == "true" and req.headers.get("x-user-id"):

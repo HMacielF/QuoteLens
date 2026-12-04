@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Icon } from '../icons.jsx';
 import { API_BASE, DEV_USER } from '../api/index.js';
 import { useSession } from '../session.jsx';
+import { FIREBASE_ENABLED, signInMessage } from '../auth/firebase.js';
 import './login.css';
 
 const POINTS = [
@@ -11,9 +12,14 @@ const POINTS = [
   'Compare price, materials, and services side by side',
 ];
 
+const field = { padding: '10px 12px', border: '1px solid var(--slate-300)', borderRadius: 8, font: 'inherit' };
+
 export default function Login() {
-  const { session, signInDemo, signInDev, signInPasscode } = useSession();
+  const { session, signInDemo, signInDev, signInPasscode, signInAccount } = useSession();
   const [passcode, setPasscode] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [accountError, setAccountError] = useState('');
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
   const navigate = useNavigate();
@@ -41,6 +47,20 @@ export default function Login() {
       setChecking(false);
     }
   };
+
+  const account = async (event) => {
+    event.preventDefault();
+    setChecking(true);
+    setAccountError('');
+    try {
+      await signInAccount(email.trim(), password, tab === 'register');
+      navigate('/dashboard');
+    } catch (e) {
+      setAccountError(e.status === 401 ? 'The API did not accept this sign-in.' : e.code ? signInMessage(e) : e.message);
+      setChecking(false);
+    }
+  };
+  const canSignIn = Boolean(API_BASE) && FIREBASE_ENABLED;
 
   const isSignIn = tab === 'signin';
   return (
@@ -78,12 +98,19 @@ export default function Login() {
                 {isSignIn ? 'Sign in to see your quote comparisons.' : 'Free to start. Your quotes stay private to your account.'}
               </p>
             </div>
-            <button type="button" className="btn btn-lg btn-primary" disabled aria-describedby="entra-note">
-              {isSignIn ? 'Sign in with Microsoft' : 'Create account with Microsoft'}
-            </button>
-            <p id="entra-note" className="notice notice-plain" style={{ fontSize: 13 }}>
+            {canSignIn && (
+              <form className="stack" style={{ gap: 8 }} onSubmit={account}>
+                <label htmlFor="email" className="small strong">Email</label>
+                <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} style={field} />
+                <label htmlFor="password" className="small strong">Password</label>
+                <input id="password" type="password" required minLength={6} autoComplete={isSignIn ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} style={field} />
+                {accountError && <p className="small" role="alert" style={{ color: 'var(--red)' }}>{accountError}</p>}
+                <button type="submit" className="btn btn-lg btn-primary" disabled={checking}>{isSignIn ? 'Sign in' : 'Create account'}</button>
+              </form>
+            )}
+            <p className="notice notice-plain" style={{ fontSize: 13 }}>
               <Icon name="lock" />
-              <span>Accounts use Microsoft Entra External ID, which is still being set up. Until it is ready, use the demo account below. QuoteLens never asks for your password directly.</span>
+              <span>{canSignIn ? 'Firebase handles your password. QuoteLens never stores it.' : 'Sign-in is still being set up. Until it is ready, use the demo account below.'}</span>
             </p>
           </div>
 
@@ -93,7 +120,7 @@ export default function Login() {
           {API_BASE && (
             <form className="stack" style={{ gap: 8 }} onSubmit={enter}>
               <label htmlFor="demo-passcode" className="small strong">Class demo passcode</label>
-              <input id="demo-passcode" type="password" autoComplete="off" value={passcode} onChange={(e) => setPasscode(e.target.value)} style={{ padding: '10px 12px', border: '1px solid var(--slate-300)', borderRadius: 8, font: 'inherit' }} />
+              <input id="demo-passcode" type="password" autoComplete="off" value={passcode} onChange={(e) => setPasscode(e.target.value)} style={field} />
               {error && <p className="small" role="alert" style={{ color: 'var(--red)' }}>{error}</p>}
               <button type="submit" className="btn btn-lg btn-primary" disabled={!passcode.trim() || checking}>{checking ? 'Checking…' : 'Use the live app'}</button>
               <p className="small muted">Temporary. PDFs are uploaded to Azure and read there. Everyone with the passcode sees the same data, so use sample quotes only.</p>

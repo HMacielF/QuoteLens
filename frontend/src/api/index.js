@@ -1,5 +1,6 @@
 import { createDemoApi } from './demo.js';
 import { createLiveApi } from './live.js';
+import { idToken } from '../auth/firebase.js';
 
 export { ApiError } from './errors.js';
 
@@ -13,7 +14,7 @@ export function apiFor(session) {
   const id = `${session.mode}:${session.userId}:${session.passcode || ''}`;
   if (!cache.has(id)) {
     cache.set(id, session.mode === 'live'
-      ? createLiveApi({ base: API_BASE, devUser: session.devUser, passcode: session.passcode })
+      ? createLiveApi({ base: API_BASE, devUser: session.devUser, passcode: session.passcode, getToken: session.provider === 'firebase' ? idToken : undefined })
       : createDemoApi({ userId: session.userId }));
   }
   return cache.get(id);

@@ -84,6 +84,10 @@ bottom with a date. If you change a decision, mark the old entry **Replaced** an
   Azure account, or use the External ID trial.
 - **Source:** `user_id()` in `api/function_app.py`, `api/tests/test_auth.py`, issue #7.
 
+**Update 2026-12-04 (proposed):** sign-in uses Firebase Authentication with email and password (project `quotelens-6c2d3`), because the Entra
+tenant was blocked. The website sends the Firebase ID token and the API verifies it
+(`quotelens/firebase_auth.py`). QuoteLens still stores no passwords.
+
 ## D13. Limits: 2 to 5 quotes, PDF only, 20 MB
 - **Why:** These limits come from the prototype screens. PDF is checked by its `%PDF-` header,
   not the file name.
