@@ -249,6 +249,77 @@ Edited for clarity and grammar; the meaning is unchanged.
 API tests (25), web app tests (9) and the web app build passed. Hugo is responsible for this work
 as submitted.
 
+## Hugo Maciel Fraga: December 4, 2026 (merging, deploying and PR #59 fixes)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- Merged PR #58, set the two extraction settings and deployed the API
+- Reviewed PR #59 and fixed two problems on its branch: separately billed services were recorded
+  as excluded, and failed Content Understanding reads were not marked as failed
+- Checked the demo in a browser, locally and on the live site
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Merge and deploy."
+2. "Use the function Adela created, apply it to the application and make sure the demo works."
+3. "Check PR #59."
+4. "Proceed with fixing the final pull request so the application is live. Identify what is missing.
+   We will demo it to a classmate, so it must work."
+
+### Checks and responsibility
+
+API and web app tests and the web build were run. Hugo is responsible for this work as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.
+
+## Adela Wallis: countertop estimate ingestion (Nov 20)
+
+- **Tool:** OpenAI Codex (GPT-6)
+- **Date:** November 20, 2026
+- **Used for:** Python ingestion, Azure REST research, tests, and team setup documentation
+
+### What Codex produced
+
+A Content Understanding PDF client, a local CLI, draft normalization and validation, a backend
+adapter, a synthetic response fixture, pytest coverage, and an ingestion guide.
+
+### Prompt
+
+Summary of the supplied “QuoteLens — Complete Data/AI Ingestion Pipeline” brief: inspect the
+team repository and Azure setup, identify the analyzer service, implement secure CLI/Python
+PDF analysis and raw output, normalize countertop estimates and flag uncertain values, preserve
+the existing user confirmation flow, and document and test the work without paid calls or
+Azure changes before approval.
+
+### Checks and responsibility
+
+The existing and new API tests and the offline CLI demo were run locally. After Adela
+approved the live run and supplied the Azure configuration file, one live analysis of the
+Architecture Stones sample succeeded. Codex checked the saved response, added coverage for
+the analyzer's nested prices, and reran normalization locally against the saved response.
+Adela can review the changes and the analyzer contract before submitting the work.
+
+### App integration follow-up
+
+**Prompt:** “complete the app integration”
+
+Codex wired the Functions upload route to the Content Understanding client, added review
+feedback and manual entry on analyzer failure, and tested the route through confirmation
+and comparison using mocked Azure analysis. The React tests and production build were
+run locally. The app integration was not deployed to Azure.
+
+### Document Intelligence follow-up
+
+Adela asked to use both Content Understanding and Document Intelligence. Codex added the
+optional invoice fallback, displayed extraction disagreements in review, and tested the
+fallback with mocked Azure responses.
+
+Adela then authorized live verification. Codex ran one successful Document Intelligence
+analysis of the Architecture Stones sample and combined it with the previously saved
+Content Understanding response. The hosted upload route was not deployed or tested.

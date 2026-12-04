@@ -77,6 +77,12 @@ class QuoteStatus(str, Enum):
     failed = "failed"
 
 
+class ExtractionReviewFlag(BaseModel):
+    field: str
+    reason: str
+    detail: str | None = None
+
+
 class Quote(ExtractedQuote):
     id: str = Field(default_factory=lambda: new_id("quote"))
     userId: str
@@ -85,6 +91,8 @@ class Quote(ExtractedQuote):
     fileName: str
     pdfBlobPath: str | None = None
     extractionSource: str = "mock"
+    extractionReviewFlags: list[ExtractionReviewFlag] = Field(default_factory=list)
+    extractionError: str | None = None
     createdAt: str = Field(default_factory=now_iso)
     extractedAt: str | None = None
     confirmedAt: str | None = None

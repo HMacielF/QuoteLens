@@ -84,3 +84,8 @@ also gain material, color, edge, date, notes and a `status` for the Processing s
 - Upload files one at a time. Two uploads at once to the same comparison can overwrite its
   `quoteIds` or pass the 5-quote limit until writes check Cosmos ETags.
 - The API is deployed to `quotelens-api-hmf` by hand. Merging does not redeploy it.
+
+## Content Understanding and Document Intelligence
+
+Set `QUOTELENS_EXTRACTION_MODE=content_understanding` to enable the optional analyzer path.
+See the [ingestion guide](../docs/INGESTION.md) for settings, CLI tools, and the fallback.

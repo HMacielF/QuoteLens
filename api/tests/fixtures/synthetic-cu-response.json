@@ -1,0 +1,154 @@
+{
+  "status": "Succeeded",
+  "result": {
+    "stringEncoding": "codePoint",
+    "contents": [
+      {
+        "kind": "document",
+        "markdown": "Sink cutouts included.\nBacksplash included.\nDelivery not included.\nInstall scheduled next week.",
+        "fields": {
+          "InvoiceId": {
+            "type": "string",
+            "valueString": "30781"
+          },
+          "VendorName": {
+            "type": "string",
+            "valueString": "Architecture Stones",
+            "confidence": 0.98
+          },
+          "InvoiceDate": {
+            "type": "date",
+            "valueDate": "2025-10-01"
+          },
+          "MaterialName": {
+            "type": "string",
+            "valueString": "AS Quartz Calacatta Leon"
+          },
+          "MaterialType": {
+            "type": "string",
+            "valueString": "Quartz"
+          },
+          "SquareFootage": {
+            "type": "number",
+            "valueNumber": 14.2
+          },
+          "EdgeType": {
+            "type": "string",
+            "valueString": "Eased"
+          },
+          "SinkCutoutCount": {
+            "type": "integer",
+            "valueInteger": 2
+          },
+          "SubtotalAmount": {
+            "type": "string",
+            "valueString": "$2,642.40"
+          },
+          "TotalTaxAmount": {
+            "type": "number",
+            "valueNumber": 137.54
+          },
+          "TotalAmount": {
+            "type": "number",
+            "valueNumber": 2779.94
+          },
+          "CurrencyCode": {
+            "type": "string",
+            "valueString": "USD"
+          },
+          "InstallationStatus": {
+            "type": "string",
+            "valueString": "included",
+            "confidence": 0.97,
+            "spans": [
+              {
+                "offset": 67,
+                "length": 28
+              }
+            ]
+          },
+          "SinkCutoutStatus": {
+            "type": "string",
+            "valueString": "included",
+            "confidence": 0.97,
+            "spans": [
+              {
+                "offset": 0,
+                "length": 22
+              }
+            ]
+          },
+          "BacksplashStatus": {
+            "type": "string",
+            "valueString": "included",
+            "confidence": 0.97,
+            "spans": [
+              {
+                "offset": 23,
+                "length": 20
+              }
+            ]
+          },
+          "DeliveryStatus": {
+            "type": "string",
+            "valueString": "excluded",
+            "confidence": 0.97,
+            "spans": [
+              {
+                "offset": 44,
+                "length": 22
+              }
+            ]
+          },
+          "LineItems": {
+            "type": "array",
+            "valueArray": [
+              {
+                "type": "object",
+                "valueObject": {
+                  "Description": {
+                    "type": "string",
+                    "valueString": "Countertop bundle"
+                  },
+                  "Quantity": {
+                    "type": "number",
+                    "valueNumber": 14.2
+                  },
+                  "Unit": {
+                    "type": "string",
+                    "valueString": "sq ft"
+                  },
+                  "Amount": {
+                    "type": "number",
+                    "valueNumber": 2500
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "valueObject": {
+                  "Description": {
+                    "type": "string",
+                    "valueString": "Backsplash"
+                  },
+                  "Quantity": {
+                    "type": "number",
+                    "valueNumber": 3
+                  },
+                  "Unit": {
+                    "type": "string",
+                    "valueString": "sq ft"
+                  },
+                  "Amount": {
+                    "type": "number",
+                    "valueNumber": 142.4
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

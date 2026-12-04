@@ -8,7 +8,11 @@
     "COSMOS_KEY": "",
     "COSMOS_DATABASE": "quotelens",
     "EXTRACTION_ENDPOINT": "",
-    "EXTRACTION_DEPLOYMENT": ""
+    "EXTRACTION_DEPLOYMENT": "",
+    "QUOTELENS_EXTRACTION_MODE": "auto",
+    "QUOTELENS_CU_ENDPOINT": "",
+    "QUOTELENS_CU_ANALYZER_ID": "",
+    "QUOTELENS_DI_ENDPOINT": ""
   },
   "Host": { "CORS": "http://localhost:5173" }
 }

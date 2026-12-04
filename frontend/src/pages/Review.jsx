@@ -10,6 +10,47 @@ import { useSession } from '../session.jsx';
 import { useLoad } from '../useLoad.js';
 import { Progress } from './NewComparison.jsx';
 
+const REVIEW_MESSAGES = {
+  extraction_disagreement: 'Compare both values against the PDF',
+  secondary_extraction_unavailable: 'The second extraction pass was unavailable',
+  secondary_extraction_value: 'Verify the value supplied by Document Intelligence',
+  low_confidence: 'Check the extracted value',
+  invalid_confidence: 'Check the extracted value',
+  missing_required: 'Find the missing value in the PDF',
+  installation_uncertain: 'Check whether installation is included in the quoted total',
+  unverified_service_evidence: 'Check whether the service is included or excluded',
+  unsupported_service_status: 'Check whether the service is included or excluded',
+  subtotal_tax_mismatch: 'Check the subtotal, tax, and total',
+  line_item_amount_mismatch: 'Check the quantity, unit price, and line total',
+  conflicting_currencies: 'Check which currency the quote uses',
+  unsupported_comparison_currency: 'This comparison uses USD. Enter a USD total before confirming.',
+};
+
+function fieldLabel(field) {
+  return field.replace(/([a-z])([A-Z])/g, '$1 $2').replaceAll('.', ' / ');
+}
+
+function ExtractionReview({ quote }) {
+  if (quote.status !== 'details_ready') return null;
+  const flags = quote.extractionReviewFlags ?? [];
+  if (!quote.extractionError && !flags.length) return null;
+  return (
+    <div className="stack" style={{ padding: '12px 20px 0', gap: 6 }}>
+      {quote.extractionError && <p className="small" role="status">{quote.extractionError}</p>}
+      {flags.length > 0 && (
+        <details className="small">
+          <summary>Check {plural(flags.length, 'extraction finding')}</summary>
+          <ul>
+            {flags.map(({ field, reason, detail }, index) => (
+              <li key={`${field}-${reason}-${index}`}>{fieldLabel(field)}: {REVIEW_MESSAGES[reason] ?? 'Verify this field against the PDF'}{detail && <div>{detail}</div>}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
 function QuoteCard({ quote, onSaved }) {
   const { api } = useSession();
   const [editing, setEditing] = useState(false);
@@ -20,8 +61,7 @@ function QuoteCard({ quote, onSaved }) {
   const missing = [quote.quoteDate, quote.materialType, quote.color, quote.squareFootage, quote.edgeProfile].filter((v) => v == null || v === '').length
     + views.filter((v) => v.kind === 'ns').length;
   const extras = views.filter((v) => v.kind === 'extra').length;
-  // Confirming needs a name and a total, which an unreadable PDF doesn't have yet.
-  const canConfirm = quote.status === 'details_ready' && Boolean(quote.contractor.name?.trim()) && quote.totalPrice != null;
+  const canConfirm = quote.status === 'details_ready' && Boolean(quote.contractor.name?.trim()) && quote.totalPrice > 0;
 
   async function save(reviewed) {
     setSaving(true);
@@ -63,6 +103,8 @@ function QuoteCard({ quote, onSaved }) {
           {extras > 0 && <Tag kind="extra">{plural(extras, 'extra charge')}</Tag>}
         </div>
       </div>
+
+      <ExtractionReview quote={quote} />
 
       {editing ? (
         <div style={{ padding: '16px 20px' }}>
