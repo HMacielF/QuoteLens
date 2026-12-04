@@ -249,6 +249,31 @@ Edited for clarity and grammar; the meaning is unchanged.
 API tests (25), web app tests (9) and the web app build passed. Hugo is responsible for this work
 as submitted.
 
+## Hugo Maciel Fraga: December 4, 2026 (merging, deploying and PR #59 fixes)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- Merged PR #58, set the two extraction settings and deployed the API
+- Reviewed PR #59 and fixed two problems on its branch: separately billed services were recorded
+  as excluded, and failed Content Understanding reads were not marked as failed
+- Checked the demo in a browser, locally and on the live site
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Merge and deploy."
+2. "Use the function Adela created, apply it to the application and make sure the demo works."
+3. "Check PR #59."
+4. "Proceed with fixing the final pull request so the application is live. Identify what is missing.
+   We will demo it to a classmate, so it must work."
+
+### Checks and responsibility
+
+API and web app tests and the web build were run. Hugo is responsible for this work as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.

@@ -99,7 +99,7 @@ with `normalize` to adjust `--confidence-threshold` (default 0.8) without submit
 | `vendor` | `name`, `address` |
 | `material` | `name`, `type`, `square_feet`, `edge_type`, `sink_cutout_count`, `sink_cutout_description`, `backsplash_description` |
 | `pricing` | `subtotal`, `tax`, `total`, `currency`, `effective_cost_per_sqft`. Effective cost uses quoted total divided by countertop area |
-| `services` | `installation`, `removal`, `sink_cutout`, `backsplash`, `plumbing`, `delivery`, `edge_finishing`, `sink_included`. Each is `included`, `excluded`, or `not_specified` |
+| `services` | `installation`, `removal`, `sink_cutout`, `backsplash`, `plumbing`, `delivery`, `edge_finishing`, `sink_included`. Each is `included`, `extra` (billed on top), `excluded`, or `not_specified` |
 | `line_items` | List of rows with `description`, `quantity`, `unit`, `unit_price`, `total`, and the corresponding currency codes when supplied |
 | `field_metadata` | By Azure field name or indexed line item field. Includes original value, confidence, source, spans, and available evidence text |
 | `needs_review`, `review_flags` | Boolean and a list of objects containing `field` and `reason` |

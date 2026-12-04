@@ -101,6 +101,7 @@ def add_quote(store: Store, files: FileStore, user_id: str, comparison_id: str, 
     except IngestionError as error:
         logging.warning("Content Understanding could not read a QuoteLens upload: %s", error)
         extracted = ExtractedQuote()
+        quote.extractionSource = "failed"  # the web app shows its unreadable-PDF notice for this
         quote.extractionError = "Automatic extraction could not read this PDF. Open the PDF and enter the quote details manually."
     except Exception:
         logging.exception("Extraction failed for quote %s", quote.id)

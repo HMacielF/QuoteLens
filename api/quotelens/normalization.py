@@ -19,9 +19,10 @@ SERVICE_TERMS = {
 }
 STATUS_TERMS = {
     "included": r"included(?: in (?:the )?(?:quoted )?(?:price|total))?",
-    "excluded": r"excluded|not included|(?:an )?(?:additional|extra|separate) charge|charged separately",
+    "excluded": r"excluded|not included",
+    "extra": r"(?:an )?(?:additional|extra|separate) charge|charged separately",
 }
-STATUSES = ("included", "excluded", "not_specified")
+STATUSES = ("included", "extra", "excluded", "not_specified")
 VALUE_TYPES = {
     "string": "valueString", "date": "valueDate", "time": "valueTime",
     "number": "valueNumber", "integer": "valueInteger", "boolean": "valueBoolean",
@@ -193,7 +194,7 @@ def normalize(response: dict, *, threshold: float = 0.8) -> dict:
         status = status.casefold() if status else None
         if status not in (*STATUSES, None) or (raw is not None and status is None):
             flag(name, "unsupported_service_status")
-        if status in ("included", "excluded"):
+        if status in ("included", "extra", "excluded"):
             term = SERVICE_TERMS[service]
             lines = evidence_lines[name]
             grounded = [
@@ -204,10 +205,13 @@ def normalize(response: dict, *, threshold: float = 0.8) -> dict:
                     line.strip(), flags=re.IGNORECASE,
                 ) for line in lines)
             ]
+            # The analyzer may call a separately billed service "excluded"; the quote's wording wins.
+            if grounded == ["extra"] and status == "excluded":
+                status = "extra"
             if grounded != [status]:
                 flag(name, "unverified_service_evidence")
                 status = None
-        if service == "installation" and status not in ("included", "excluded"):
+        if service == "installation" and status not in ("included", "extra", "excluded"):
             flag(name, "installation_uncertain")
         services[service] = status if status in STATUSES else "not_specified"
 

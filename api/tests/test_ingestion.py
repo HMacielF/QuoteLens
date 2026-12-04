@@ -148,6 +148,17 @@ def test_service_span_cannot_hide_qualifier(response):
     assert normalize(response)["services"]["installation"] == "not_specified"
 
 
+@pytest.mark.parametrize("analyzer_status", ["excluded", "extra"])
+def test_separately_billed_service_is_extra_not_excluded(response, analyzer_status):
+    document = response["result"]["contents"][0]
+    line = "Installation: additional charge"
+    document["markdown"] = line
+    document["fields"]["InstallationStatus"] = {
+        "type": "string", "valueString": analyzer_status, "spans": [{"offset": 0, "length": len(line)}]
+    }
+    assert normalize(response)["services"]["installation"] == "extra"
+
+
 def test_nested_currency_fields_from_saved_analyzer(response):
     def money(amount, code="USD"):
         return {"type": "object", "valueObject": {
@@ -246,6 +257,7 @@ def test_unavailable_analyzer_leaves_pdf_and_manual_review_draft(monkeypatch):
     assert draft.status == "details_ready"
     assert draft.totalPrice is None
     assert "enter the quote details manually" in draft.extractionError
+    assert draft.extractionSource == "failed"
     analyze.assert_called_once()
 
 
