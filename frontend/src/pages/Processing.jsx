@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout.jsx';
-import { ErrorNotice, Loading, MockExtractionNotice, Pill } from '../components/ui.jsx';
+import { ErrorNotice, FailedExtractionNotice, Loading, MockExtractionNotice, Pill } from '../components/ui.jsx';
 import { Icon } from '../icons.jsx';
 import { plural } from '../format.js';
 import { useSession } from '../session.jsx';
@@ -101,6 +101,7 @@ export default function Processing() {
         </ul>
       </section>
 
+      <FailedExtractionNotice quotes={c.quotes} />
       {mock && <MockExtractionNotice />}
 
       {finished && failed.length > 0 && (

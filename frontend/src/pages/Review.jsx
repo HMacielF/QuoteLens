@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout.jsx';
 import { QuoteForm, reviewedFields } from '../components/QuoteForm.jsx';
-import { Calc, ErrorNotice, Legend, Loading, MockExtractionNotice, PageHeader, Pill, ServiceTag, Tag, Value } from '../components/ui.jsx';
+import { Calc, ErrorNotice, FailedExtractionNotice, Legend, Loading, MockExtractionNotice, PageHeader, Pill, ServiceTag, Tag, Value } from '../components/ui.jsx';
 import { Icon } from '../icons.jsx';
 import { MAX_QUOTES_PER_COMPARISON } from '../api/demo.js';
 import { SERVICES, formatDate, money, perSqFt, plural, quoteStatus, serviceView, sqftLabel } from '../format.js';
@@ -20,7 +20,8 @@ function QuoteCard({ quote, onSaved }) {
   const missing = [quote.quoteDate, quote.materialType, quote.color, quote.squareFootage, quote.edgeProfile].filter((v) => v == null || v === '').length
     + views.filter((v) => v.kind === 'ns').length;
   const extras = views.filter((v) => v.kind === 'extra').length;
-  const canConfirm = quote.status === 'details_ready';
+  // Confirming needs a name and a total, which an unreadable PDF doesn't have yet.
+  const canConfirm = quote.status === 'details_ready' && Boolean(quote.contractor.name?.trim()) && quote.totalPrice != null;
 
   async function save(reviewed) {
     setSaving(true);
@@ -141,6 +142,7 @@ export default function Review() {
       <PageHeader eyebrow="Step 3 of 4" title="Review extracted details" lead="PDF extraction can miss or misread things. Check each quote against the original, fix anything that's wrong, and confirm it before you compare.">
         {buildButton}
       </PageHeader>
+      <FailedExtractionNotice quotes={quotes} />
       {quotes.some((q) => q.extractionSource === 'mock') && <MockExtractionNotice />}
       <Legend />
       <p className="small muted" role="status">{confirmed} of {plural(quotes.length, 'quote')} confirmed{toCheck ? `, ${toCheck} still to check` : ''}.</p>

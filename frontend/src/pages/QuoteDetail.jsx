@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout.jsx';
 import { QuoteForm } from '../components/QuoteForm.jsx';
-import { ErrorNotice, Loading, MockExtractionNotice, Pill, ServiceTag, Value } from '../components/ui.jsx';
+import { ErrorNotice, FailedExtractionNotice, Loading, MockExtractionNotice, Pill, ServiceTag, Value } from '../components/ui.jsx';
 import { Icon } from '../icons.jsx';
 import { SERVICES, formatDate, money, perSqFt, quoteStatus, serviceView, sqftLabel } from '../format.js';
 import { useSession } from '../session.jsx';
@@ -122,6 +122,7 @@ export default function QuoteDetail() {
         </div>
       </div>
 
+      <FailedExtractionNotice quotes={[q]} />
       {q.extractionSource === 'mock' && q.status !== 'confirmed' && <MockExtractionNotice />}
 
       <div className="row" style={{ gap: 20, alignItems: 'flex-start' }}>

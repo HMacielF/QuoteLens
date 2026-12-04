@@ -50,8 +50,11 @@ bottom with a date. If you change a decision, mark the old entry **Replaced** an
 - **Why:** A missing square footage must show as "not specified", not $0 per sq ft.
 - **Source:** `samples/vanity-2025/README.md`, `summarize_quote` in `comparison.py`.
 
-## D9. Extraction is mocked behind a fixed signature
-- **Why:** The rest of the app could be built and tested before Document Intelligence was ready.
+## D9. Extraction sits behind a fixed signature, with a mock fallback
+- **Why:** The rest of the app could be built and tested before real extraction was ready.
+- **Since 2026-12-04:** a model deployment reads the PDF when the `EXTRACTION_` settings are set
+  (`ai_extraction.py`). Document Intelligence's prebuilt invoice model found vendor and total but
+  not square footage. The homeowner still confirms every value.
   The extraction owner replaces only the body of `extract_quote`.
 - **Tradeoff:** Until then every upload returns sample data, whatever the PDF says.
 - **Source:** `api/quotelens/extraction.py`, `api/README.md` "What each teammate needs".

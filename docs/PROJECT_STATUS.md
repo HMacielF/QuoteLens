@@ -21,7 +21,7 @@ day. Update this file when the status changes, and keep the date current.
 
 | Area | State | Issue |
 |---|---|---|
-| Extraction | **Mocked.** `extract_quote` ignores the PDF and returns one of three sample quotes by upload position (`extractionSource: "mock"`). `quotelens-docintel` exists and was tested by hand on the samples: it finds vendor and total but never square footage. On 2026-11-20 Adela created the AI Services resource `quotelens-rg-resource-4538` with GPT and embedding deployments. Its studio storage (`quotelensstudio`) and the API's permission to call it (Cognitive Services User) are set up. **Unconfirmed:** which Azure AI feature and analyzer it will use, and whether `quotelens-docintel` is still needed | #14 (Adela), #32, #45 |
+| Extraction | **In code, not on in Azure (2026-12-04).** With `EXTRACTION_ENDPOINT` and `EXTRACTION_DEPLOYMENT` set, `ai_extraction.py` sends the PDF to the `gpt-5.4-mini-564330` deployment on `quotelens-rg-resource-4538`; without them the mock is used. A PDF that can't be read gives an empty quote to type in (`extractionSource: "failed"`). Scored locally on 2026-12-02: contractor, total and square footage correct on the 5 repo samples. To turn it on: add the two settings to `quotelens-api-hmf` and redeploy. Not yet tried from Azure. The Function App also has `QUOTELENS_CU_*`, `QUOTELENS_DI_ENDPOINT` and `QUOTELENS_EXTRACTION_MODE` settings (changed 2026-11-21) that no code in the repo reads. **Unconfirmed:** whether a Content Understanding version is still planned | #14 (Adela), #32, #45 |
 | Sign-in (Entra External ID) | API code reads `x-ms-client-principal-id` and is untested in Azure. App Service authentication is not on. Creating the External ID tenant on the student subscription was denied by region policy, so the tenant approach is undecided | #7 (Hugo), #33, #42 |
 | Live mode in the web app | `frontend/src/api/live.js` is written and was tested against a local API. The deployed site was built without `VITE_API_BASE`, so it only runs the demo | #25 (Kristi) |
 | User profiles | The `users` container exists but nothing writes to it | #33 |
@@ -77,7 +77,7 @@ Milestone dates: "Core features working" Nov 22, "Demo ready" Nov 29, then demos
 Dec 13 and the report Dec 14 to 20. Open issues on "Core features working", in rough order of
 what blocks the demo:
 
-1. #14 real extraction with Document Intelligence (Adela)
+1. #14 turn on real extraction in Azure and agree on the approach (Adela)
 2. #7 sign-in, then #42 sign-in on the website (Hugo, Crislen)
 3. #25 site calls the API: build setting plus CORS (Kristi)
 4. #13 CI for the API and tests (Kristi)

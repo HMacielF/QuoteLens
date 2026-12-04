@@ -6,7 +6,9 @@
     "ALLOW_DEV_USER": "true",
     "COSMOS_ENDPOINT": "",
     "COSMOS_KEY": "",
-    "COSMOS_DATABASE": "quotelens"
+    "COSMOS_DATABASE": "quotelens",
+    "EXTRACTION_ENDPOINT": "",
+    "EXTRACTION_DEPLOYMENT": ""
   },
   "Host": { "CORS": "http://localhost:5173" }
 }

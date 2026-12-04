@@ -1,8 +1,10 @@
 """The API's behavior, kept separate from HTTP so it can be tested directly."""
 from __future__ import annotations
 
+import logging
+
 from .comparison import build_results
-from .extraction import extract_quote
+from .extraction import extract_quote, extraction_source
 from .files import LINK_MINUTES, FileStore, pdf_path
 from .models import (
     MAX_QUOTES_PER_COMPARISON,
@@ -10,6 +12,7 @@ from .models import (
     Comparison,
     ComparisonStatus,
     ConfirmQuoteRequest,
+    ExtractedQuote,
     Quote,
     QuoteStatus,
     now_iso,
@@ -75,13 +78,16 @@ def add_quote(store: Store, files: FileStore, user_id: str, comparison_id: str, 
     _mark_stale(comparison)
     store.save_comparison(comparison)
 
+    source = extraction_source()
     try:
         extracted = extract_quote(file_name, pdf, position)
     except Exception:
-        quote.status = QuoteStatus.failed
-        store.save_quote(quote)
-        raise
-    quote = quote.model_copy(update={**dict(extracted), "status": QuoteStatus.details_ready, "extractedAt": now_iso()})
+        # A quote that cannot be read must not block the comparison: leave the fields empty
+        # for the homeowner to type in. Confirming still requires a name and a total.
+        logging.exception("Extraction failed for quote %s", quote.id)
+        extracted, source = ExtractedQuote(notes="QuoteLens could not read this PDF. Enter its details."), "failed"
+    quote = quote.model_copy(update={**dict(extracted), "extractionSource": source,
+                                     "status": QuoteStatus.details_ready, "extractedAt": now_iso()})
     store.save_quote(quote)
     return quote
 
