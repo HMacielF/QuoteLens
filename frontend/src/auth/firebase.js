@@ -19,14 +19,25 @@ function load() {
   return loading;
 }
 
-// Call before the click, so the popup opens straight from it and isn't blocked.
-export const preloadFirebase = () => (FIREBASE_ENABLED ? load() : null);
+const userOf = (user) => ({ uid: user.uid, name: user.displayName || user.email || 'Signed in', email: user.email || '' });
 
-export async function signInWithGoogle() {
+// The password goes straight to Firebase. QuoteLens never stores it or sends it to its own API.
+export async function signInWithEmail(email, password, { create = false } = {}) {
   const { sdk, auth } = await load();
-  const { user } = await sdk.signInWithPopup(auth, new sdk.GoogleAuthProvider());
-  return { uid: user.uid, name: user.displayName || user.email || 'Signed in', email: user.email || '' };
+  const start = create ? sdk.createUserWithEmailAndPassword : sdk.signInWithEmailAndPassword;
+  const { user } = await start(auth, email, password);
+  return userOf(user);
 }
+
+const MESSAGES = {
+  'auth/invalid-credential': 'That email and password do not match an account.',
+  'auth/email-already-in-use': 'That email already has an account. Sign in instead.',
+  'auth/weak-password': 'Use a password with at least 6 characters.',
+  'auth/invalid-email': 'Enter a valid email address.',
+  'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+  'auth/operation-not-allowed': 'Email sign-in is not turned on for this project yet.',
+};
+export const signInMessage = (error) => MESSAGES[error.code] || 'Sign-in did not finish. Try again.';
 
 export async function idToken() {
   const { auth } = await load();

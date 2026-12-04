@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { apiFor, API_BASE, DEV_USER } from './api/index.js';
-import { signInWithGoogle, signOutFirebase } from './auth/firebase.js';
+import { signInWithEmail, signOutFirebase } from './auth/firebase.js';
 
 const KEY = 'quotelens.session';
 const SessionContext = createContext(null);
@@ -42,8 +42,8 @@ export function SessionProvider({ children }) {
       await apiFor(next).listQuotes(); // throws if the API rejects the passcode
       update(next);
     },
-    signInGoogle: async () => {
-      const user = await signInWithGoogle();
+    signInAccount: async (email, password, create) => {
+      const user = await signInWithEmail(email, password, { create });
       const next = { mode: 'live', provider: 'firebase', userId: `fb_${user.uid}`, name: user.name, email: user.email, since: new Date().toISOString() };
       await apiFor(next).listQuotes(); // throws if the API does not accept the sign-in
       update(next);

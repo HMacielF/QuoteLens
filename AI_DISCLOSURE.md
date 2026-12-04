@@ -323,14 +323,17 @@ Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
 
 ### What the AI produced
 
-- Firebase ID token verification in the API with tests, Google sign-in in the web app, and the
-  build variables in the deploy workflow
+- Firebase ID token verification in the API with tests, email and password sign-in in the web app,
+  and the build variables in the deploy workflow
+- Installed the Firebase agent skills plugin (`firebase@firebase`)
 
 ### Prompts
 
 Edited for clarity and grammar; the meaning is unchanged.
 
 1. "We need sign-in authentication in our app. Use Firebase or another free service and make it work."
+2. "Use Firebase Authentication with email and password, using the existing project
+   quotelens-6c2d3, and register an app in it."
 
 ### Checks and responsibility
 
