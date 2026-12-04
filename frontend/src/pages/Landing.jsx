@@ -158,7 +158,7 @@ export default function Landing() {
       <footer style={{ borderTop: '1px solid var(--slate-200)', background: '#fff' }}>
         <div className="l-wrap row between" style={{ padding: 24, gap: 12, fontSize: 14, color: 'var(--slate-500)' }}>
           <span><span style={{ fontFamily: 'var(--serif)', fontWeight: 800, color: 'var(--navy)' }}>QuoteLens</span> · INST347 Cloud Computing, University of Maryland</span>
-          <span>Class project. The demo account uses sample data.</span>
+          <span>Class project.</span>
         </div>
       </footer>
     </div>

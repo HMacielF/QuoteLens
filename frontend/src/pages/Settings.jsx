@@ -54,7 +54,7 @@ export default function Settings() {
     <AppLayout crumbs={[['Settings']]} width={860}>
       <div className="stack" style={{ gap: 6 }}>
         <h1 className="page-title">Account Settings</h1>
-        <p className="lead">{demo ? 'You are using the demo account. Everything here is saved in this browser only.' : 'You are signed in to the local API as a development user.'}</p>
+        <p className="lead">{demo ? 'You are using the demo account. Everything here is saved in this browser only.' : session.provider === 'firebase' ? 'You are signed in with your email.' : 'You are signed in to the local API as a development user.'}</p>
       </div>
       {message && <div role="status" className="notice notice-success" style={{ fontWeight: 600 }}><Icon name="check" />{message}</div>}
 
@@ -66,7 +66,7 @@ export default function Settings() {
         </div>
         {profileError && <p role="alert" className="small" style={{ padding: '0 24px 12px', fontWeight: 600, color: 'var(--red)' }}>{profileError}</p>}
         <div className="row between" style={{ padding: '14px 24px', borderTop: '1px solid var(--slate-200)', gap: 12 }}>
-          <span className="small muted">Once sign-in is set up, your Microsoft account supplies these.</span>
+          <span className="small muted">These are saved in this browser only.</span>
           <button type="submit" className="btn btn-primary">Save profile</button>
         </div>
       </form>
@@ -76,7 +76,7 @@ export default function Settings() {
         <div style={{ padding: '20px 24px' }}>
           <div className="notice notice-plain" style={{ color: 'var(--slate-700)' }}>
             <Icon name="shield" style={{ color: 'var(--navy)' }} />
-            <p>Sign-in provider: <strong>Microsoft Entra External ID</strong> (being set up). Passwords, resets, and two-step sign-in are handled by Entra, so QuoteLens never stores a password.</p>
+            <p>Sign-in provider: <strong>Firebase Authentication</strong>. Firebase handles your password, so QuoteLens never stores it.</p>
           </div>
         </div>
       </section>
@@ -86,7 +86,7 @@ export default function Settings() {
         <ErrorNotice error={stats.error} onRetry={stats.reload} />
         <dl className="grid-auto" style={{ margin: 0, padding: '8px 24px 16px', '--min': '220px', columnGap: 24, rowGap: 0 }}>
           <Info label="User ID" mono>{session.userId}</Info>
-          <Info label="Account type">{demo ? 'Demo (saved in this browser)' : 'Development user on the local API'}</Info>
+          <Info label="Account type">{demo ? 'Demo (saved in this browser)' : session.provider === 'firebase' ? 'Email and password' : 'Development user on the local API'}</Info>
           <Info label="Using QuoteLens since">{formatDate(session.since)}</Info>
           <Info label="Comparisons">{stats.data ? `${comparisons.length} (${comparisons.length - ready} in progress, ${ready} compared)` : '…'}</Info>
           <Info label="Uploaded quotes">{stats.data ? plural(quotes.length, 'PDF') : '…'}</Info>

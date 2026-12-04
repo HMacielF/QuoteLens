@@ -8,7 +8,7 @@ const SessionContext = createContext(null);
 function readSession() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved?.mode === 'demo' || (saved?.mode === 'live' && API_BASE)) return saved;
+    if (saved?.mode === 'live' && API_BASE && !saved.passcode && saved.userId !== 'demo-shared') return saved;
   } catch {
     // Blocked storage: start signed out.
   }
@@ -35,19 +35,7 @@ export function SessionProvider({ children }) {
   const value = useMemo(() => ({
     session,
     api: session ? apiFor(session) : null,
-    signInDemo: () => update({ mode: 'demo', userId: 'demo-user', name: 'Demo User', email: '', since: new Date().toISOString() }),
     signInDev: () => update({ mode: 'live', userId: DEV_USER, devUser: DEV_USER, name: DEV_USER, email: '', since: new Date().toISOString() }),
-    signInPasscode: async (passcode) => {
-      const next = { mode: 'live', userId: 'demo-shared', passcode, name: 'Class Demo', email: '', since: new Date().toISOString() };
-      await apiFor(next).listQuotes(); // throws if the API rejects the passcode
-      update(next);
-    },
-    signInAccount: async (email, password, create) => {
-      const user = await signInWithEmail(email, password, { create });
-      const next = { mode: 'live', provider: 'firebase', userId: `fb_${user.uid}`, name: user.name, email: user.email, since: new Date().toISOString() };
-      await apiFor(next).listQuotes(); // throws if the API does not accept the sign-in
-      update(next);
-    },
     updateProfile: (changes) => update({ ...session, ...changes }),
     signOut: () => {
       if (session?.provider === 'firebase') signOutFirebase();

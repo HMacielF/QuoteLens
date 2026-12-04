@@ -1,14 +1,12 @@
 // Talks to the QuoteLens Azure Functions API (api/function_app.py).
 import { ApiError } from './errors.js';
 
-export function createLiveApi({ base, devUser, passcode, getToken }) {
+export function createLiveApi({ base, devUser, getToken }) {
   const root = base.replace(/\/+$/, '');
 
   async function call(method, path, { json, body, headers = {} } = {}) {
-    // A passcode or dev user travels in a header, so no cookie is needed.
-    const init = { method, credentials: passcode || devUser || getToken ? 'omit' : 'include', headers: { ...headers } };
-    // Temporary demo access until real sign-in exists (see api/function_app.py).
-    if (passcode) init.headers['x-demo-passcode'] = passcode;
+    // A token or dev user travels in a header, so no cookie is needed.
+    const init = { method, credentials: devUser || getToken ? 'omit' : 'include', headers: { ...headers } };
     // Local only: the func host accepts x-user-id when ALLOW_DEV_USER=true. Azure ignores it.
     if (devUser) init.headers['x-user-id'] = devUser;
     if (getToken) {
