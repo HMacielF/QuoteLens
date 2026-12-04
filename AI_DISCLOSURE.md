@@ -358,6 +358,26 @@ Edited for clarity and grammar; the meaning is unchanged.
 
 API and web app tests and the web build were run. Hugo is responsible for this work as submitted.
 
+## Hugo Maciel Fraga: December 4, 2026 (sign-in fix)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- Restored the sign-in function that the AI's earlier removal change had also deleted, and added a
+  test for it
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Creating an account fails with 'n is not a function'." (with a screenshot)
+
+### Checks and responsibility
+
+The new test failed before the fix and passed after it; web tests and the build were run. Hugo is
+responsible for this work as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.

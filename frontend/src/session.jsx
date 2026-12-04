@@ -36,6 +36,12 @@ export function SessionProvider({ children }) {
     session,
     api: session ? apiFor(session) : null,
     signInDev: () => update({ mode: 'live', userId: DEV_USER, devUser: DEV_USER, name: DEV_USER, email: '', since: new Date().toISOString() }),
+    signInAccount: async (email, password, create) => {
+      const user = await signInWithEmail(email, password, { create });
+      const next = { mode: 'live', provider: 'firebase', userId: `fb_${user.uid}`, name: user.name, email: user.email, since: new Date().toISOString() };
+      await apiFor(next).listQuotes(); // throws if the API does not accept the sign-in
+      update(next);
+    },
     updateProfile: (changes) => update({ ...session, ...changes }),
     signOut: () => {
       if (session?.provider === 'firebase') signOutFirebase();
