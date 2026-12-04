@@ -226,6 +226,29 @@ Edited for clarity and grammar; the meaning is unchanged.
 API tests (25) passed. The scorer checks contractor, total and square footage; service statuses were
 spot-checked on the repository samples only. Hugo is responsible for this work as submitted.
 
+## Hugo Maciel Fraga: December 4, 2026 (finishing the extraction pull request)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- A review of the branches, and a notice in the web app for PDFs that could not be read
+  (`FailedExtractionNotice`), with "Looks right" hidden until a name and total exist
+- Documentation updates for real extraction
+- Read-only checks of the Azure settings and role assignments
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Check the current branch against the others and tell me what needs to be fixed."
+2. "Can we fix PR #58 so everything works once it is merged?"
+
+### Checks and responsibility
+
+API tests (25), web app tests (9) and the web app build passed. Hugo is responsible for this work
+as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.
