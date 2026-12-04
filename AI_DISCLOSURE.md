@@ -199,6 +199,56 @@ Every statement in the handoff documents was checked against the code, Git histo
 issues and the Azure resource group on November 20. API tests (21) and web app tests (9) passed,
 and the site and API responded after the cleanup. Hugo is responsible for this work as submitted.
 
+## Hugo Maciel Fraga: December 2, 2026 (real PDF extraction)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- `api/quotelens/ai_extraction.py` (reads a PDF with the gpt-5.4-mini deployment), the changes to
+  `extraction.py` and `service.py`, `api/tests/test_extraction.py`, test isolation in `conftest.py`,
+  `api/scripts/score_extraction.py`, `samples/expected.json` and the settings example
+- Granted Hugo's account the Cognitive Services OpenAI User role on `quotelens-rg-resource-4538`,
+  after Hugo approved it
+- Ran the tests, the accuracy scorer and a local upload through the web app. Nothing was deployed
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Are you able to fix things so the application works? Look at the branches and tell me what we have."
+2. "Proceed and take over."
+3. "Can you test it live?"
+4. "Please commit this and open a pull request."
+
+### Checks and responsibility
+
+API tests (25) passed. The scorer checks contractor, total and square footage; service statuses were
+spot-checked on the repository samples only. Hugo is responsible for this work as submitted.
+
+## Hugo Maciel Fraga: December 4, 2026 (finishing the extraction pull request)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- A review of the branches, and a notice in the web app for PDFs that could not be read
+  (`FailedExtractionNotice`), with "Looks right" hidden until a name and total exist
+- Documentation updates for real extraction
+- Read-only checks of the Azure settings and role assignments
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Check the current branch against the others and tell me what needs to be fixed."
+2. "Can we fix PR #58 so everything works once it is merged?"
+
+### Checks and responsibility
+
+API tests (25), web app tests (9) and the web app build passed. Hugo is responsible for this work
+as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.

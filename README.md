@@ -26,7 +26,7 @@ Prototype scope: countertop installation estimates.
 | Database | Cosmos DB (users, quotes, comparisons) |
 | Object storage | Blob Storage (original PDFs, owner-only access) |
 | UI | Static web frontend (HTML/CSS/JS) |
-| AI / extra service | Azure AI Document Intelligence |
+| AI / extra service | Azure AI model deployment (gpt-5.4-mini) that reads the PDF |
 | Auth | Microsoft Entra External ID (in progress) |
 | Automation | GitHub Actions (deploy), Bicep (`main.bicep`) |
 

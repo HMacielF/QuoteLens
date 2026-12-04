@@ -5,7 +5,7 @@ import logging
 import os
 
 from .comparison import build_results
-from .extraction import extract_quote
+from .extraction import SAMPLES, extract_quote, extraction_source
 from .files import LINK_MINUTES, FileStore, pdf_path
 from .ingestion import IngestionError, MAX_PDF_BYTES, extract_review_draft
 from .models import (
@@ -71,10 +71,11 @@ def add_quote(store: Store, files: FileStore, user_id: str, comparison_id: str, 
     if position >= MAX_QUOTES_PER_COMPARISON:
         raise ApiError(409, f"A comparison can hold up to {MAX_QUOTES_PER_COMPARISON} quotes")
 
-    mode = os.getenv("QUOTELENS_EXTRACTION_MODE", "mock").strip().lower()
-    if mode not in ("mock", "content_understanding"):
+    mode = os.getenv("QUOTELENS_EXTRACTION_MODE", "auto").strip().lower()
+    if mode not in ("auto", "mock", "content_understanding"):
         raise ApiError(503, "Quote extraction is unavailable because its mode is misconfigured.")
-    quote = Quote(userId=user_id, comparisonId=comparison_id, fileName=file_name, extractionSource=mode)
+    source = extraction_source() if mode == "auto" else mode
+    quote = Quote(userId=user_id, comparisonId=comparison_id, fileName=file_name, extractionSource=source)
     quote.pdfBlobPath = pdf_path(user_id, comparison_id, quote.id)
     files.save(quote.pdfBlobPath, pdf)  # before the record, so a saved quote always has its file
     store.save_quote(quote)
@@ -93,6 +94,8 @@ def add_quote(store: Store, files: FileStore, user_id: str, comparison_id: str, 
                 quote.extractionReviewFlags.append(
                     ExtractionReviewFlag(field="CurrencyCode", reason="unsupported_comparison_currency")
                 )
+        elif mode == "mock":
+            extracted = ExtractedQuote.model_validate(SAMPLES[position % len(SAMPLES)])
         else:
             extracted = extract_quote(file_name, pdf, position)
     except IngestionError as error:
@@ -100,9 +103,9 @@ def add_quote(store: Store, files: FileStore, user_id: str, comparison_id: str, 
         extracted = ExtractedQuote()
         quote.extractionError = "Automatic extraction could not read this PDF. Open the PDF and enter the quote details manually."
     except Exception:
-        quote.status = QuoteStatus.failed
-        store.save_quote(quote)
-        raise
+        logging.exception("Extraction failed for quote %s", quote.id)
+        extracted = ExtractedQuote(notes="QuoteLens could not read this PDF. Enter its details.")
+        quote.extractionSource = "failed"
     quote = quote.model_copy(update={**dict(extracted), "status": QuoteStatus.details_ready, "extractedAt": now_iso()})
     store.save_quote(quote)
     return quote

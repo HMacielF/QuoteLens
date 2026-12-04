@@ -52,7 +52,7 @@ Function App "quotelens-api-hmf" (Python 3.12, Linux, Flex Consumption)  ── 
 Document Intelligence "quotelens-docintel" (F0): exists, not called by the code yet
 AI Services "quotelens-rg-resource-4538" (S0, Canada Central): created 2026-11-20 for real
    extraction (#14). Model deployments: gpt-5.1, gpt-5.4-mini, text-embedding-3-large.
-   The API's managed identity has Cognitive Services User on it. Not called by the code yet
+   The API's managed identity has Cognitive Services User on it. Called only when the EXTRACTION_ settings are set
    └─ Storage "quotelensstudio": files for the AI studio project (the AI resource's identity
       has Storage Blob Data Contributor). Kept apart from the API's storage on purpose
 ```
@@ -72,10 +72,11 @@ subscription.
 | `api/quotelens/service.py` | Business rules: limits, statuses, confirm, build |
 | `api/quotelens/comparison.py` | Rule-based comparison results, flags and summary text |
 | `api/quotelens/models.py` | Pydantic models, which define the Cosmos document shape |
-| `api/quotelens/extraction.py` | **Mock** extraction. Replace the function body and keep the signature |
+| `api/quotelens/extraction.py` | Picks model or mock extraction. Keep the signature |
+| `api/quotelens/ai_extraction.py` | Reads a PDF with a model deployment, used when the `EXTRACTION_` settings are set |
 | `api/quotelens/store.py` | `MemoryStore` and `CosmosStore`, always scoped to one user |
 | `api/quotelens/files.py` | `MemoryFileStore` and `BlobFileStore`, plus 10-minute read-only PDF links |
-| `api/tests/` | pytest suite (21 tests) |
+| `api/tests/` | pytest suite (25 tests) |
 | `frontend/src/api/` | One interface, two backends: `demo.js` (in browser) and `live.js` (real API) |
 | `frontend/src/api/comparison.js`, `samples.js` | JavaScript ports of `comparison.py` and `extraction.py` |
 | `frontend/src/pages/` | The 11 screens from the prototype |
@@ -94,7 +95,7 @@ cd api
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp local.settings.example.json local.settings.json   # never commit this file
-pytest                                               # 21 tests, in memory
+pytest                                               # 25 tests, in memory
 func start                                           # http://localhost:7071/api
 ```
 

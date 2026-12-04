@@ -1,108 +1,752 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Counter</title>
+  <title>QuoteLens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 48px auto; padding: 0 16px; color: #1e1b2e; }
-    h1 { color: #6644a8; margin-bottom: 4px; }
-    .count { font-size: 72px; font-weight: 700; margin: 24px 0 8px; }
-    button { font-size: 20px; padding: 12px 28px; border: 0; border-radius: 8px; background: #6644a8; color: #fff; cursor: pointer; }
-    button:disabled { opacity: 0.5; cursor: default; }
-    .error { color: #c4514c; }
-    .small { color: #666; font-size: 14px; }
-  </style>
+:root{--navy:#1f2a6e;--navy2:#2e3a86;--brand:#3f5fe0;--ink:#16204a;--muted:#59657f;--bg:#f5f7fb;--line:#e1e6f0;--panel:#fff;
+--in:#17653b;--in-bg:#e3f6ea;--ex:#a42323;--ex-bg:#fdeaea;--ex-line:#f2b8b8;--ns:#46526b;--ns-bg:#eceff4;--calc:#2c46b8;--calc-bg:#e6edff;--warn:#7a5200;--warn-bg:#fff6d6;--warn-line:#d9a21b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:1.9rem;line-height:1.15;margin:0 0 .4rem;letter-spacing:-.02em;font-weight:700}
+h2{font-size:1.05rem;margin:0;font-weight:700}
+h3{font-size:.95rem;margin:0 0 .5rem}
+p{margin:0 0 1rem}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ico{flex:none;vertical-align:-3px}
+.lead{color:var(--muted);max-width:60ch}.note{color:var(--muted);font-size:.85rem}.eyebrow{font-size:.72rem;letter-spacing:.08em;font-weight:700;color:var(--brand);text-transform:uppercase;margin-bottom:6px}
+.ta-r{text-align:right}
+/* buttons, pills */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border:2px solid var(--brand);border-radius:8px;background:var(--brand);color:#fff;font:600 .95rem Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+.btn:disabled{background:#a9b6ea;border-color:#a9b6ea;cursor:not-allowed;filter:none}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid #cdd5e6}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:.85rem}
+.link{background:none;border:0;color:var(--brand);font:inherit;cursor:pointer;padding:0 6px;min-height:36px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.pill.in{background:var(--in-bg);color:var(--in)}.pill.ex{background:var(--ex-bg);color:var(--ex)}.pill.ns{background:var(--ns-bg);color:var(--ns)}.pill.blue{background:var(--calc-bg);color:var(--calc)}
+.tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:var(--calc-bg);color:var(--calc);font-size:.66rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle}
+.tag.lo{background:var(--in-bg);color:var(--in)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+/* forms */
+.field{margin-bottom:14px}label,legend{display:block;font-weight:600;font-size:.85rem;margin-bottom:6px}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid #b4bdd2;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+textarea{min-height:84px}.hint{color:var(--muted);font-size:.8rem;margin:6px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.err{color:var(--ex);font-weight:600;min-height:1.4em;margin:0 0 .5rem}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 14px;padding:12px 14px}legend{padding:0 6px}
+/* public site */
+.site-nav{display:flex;justify-content:space-between;align-items:center;padding:12px 48px;background:#fff;border-bottom:1px solid var(--line)}
+.site-nav nav{display:flex;align-items:center;gap:22px}.site-nav nav a:not(.btn),.site-nav nav button.nl{color:var(--ink);font-weight:500;background:none;border:0;font:500 .9rem Inter,sans-serif;cursor:pointer}
+.brand{display:flex;align-items:center;gap:10px;color:var(--navy);text-decoration:none!important}
+.mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--navy);color:#fff}
+.brandname{font:700 1.15rem Fraunces,Georgia,serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding:72px 0}
+.hero h1{font-size:3rem;color:var(--navy);line-height:1.08}
+.chipline{display:inline-block;background:var(--calc-bg);color:var(--calc);border-radius:6px;padding:4px 10px;font-size:.75rem;font-weight:600;margin-bottom:18px}
+.section{padding:56px 0}.section.white{background:#fff}.section h2{font-size:1.7rem;color:var(--navy);margin-bottom:24px;max-width:22ch;line-height:1.2}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px}.step .ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--navy);color:#fff;margin-bottom:14px}
+.azure{background:var(--navy);color:#fff;padding:56px 0}.azure h2{color:#fff}.azure .lead{color:#c8d0f5}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:24px}.tile{border:1px solid #4a57a6;background:#2a3680;border-radius:10px;padding:14px;font-size:.8rem;color:#c8d0f5}.tile strong{display:block;color:#fff;font-size:.88rem}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:44px 0}
+.foot{display:flex;justify-content:space-between;padding:18px 48px;border-top:1px solid var(--line);background:#fff;font-size:.8rem;color:var(--muted)}
+.minitbl{width:100%;font-size:.85rem}.minitbl th,.minitbl td{padding:9px 8px}
+.center{max-width:420px;margin:64px auto}
+/* app shell */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:var(--navy);color:#fff;display:flex;flex-direction:column;gap:6px;padding:20px 14px;position:sticky;top:0;height:100vh}
+.side .brand{color:#fff;margin:0 6px 14px}.side .mark{background:#fff;color:var(--navy)}
+.side-new{justify-content:center;margin-bottom:12px}
+.side a.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#dfe4ff;font-weight:500}
+.side a.nav:hover{background:var(--navy2);text-decoration:none}.side a.nav[aria-current=page]{background:var(--navy2);color:#fff}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 6px;border-top:1px solid #3a4796;font-size:.85rem}
+.me small{display:block;color:#aab4ee}.me a{color:#fff;margin-left:auto;font-size:.8rem}
+.avatar{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:.8rem;flex:none}
+.main{min-width:0}.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 32px;background:#fff;border-bottom:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.crumb a{color:var(--muted)}.crumb b{color:var(--ink);font-weight:600}.content{padding:28px 32px 64px;max-width:1240px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:20px}.stat{margin:0}.stat .big{font-size:2rem;font-weight:700;line-height:1.2}
+.stat .top{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+.dash{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.alert{display:flex;gap:10px;border-radius:10px;padding:12px;margin-bottom:10px;font-size:.85rem}.alert.warn{background:var(--ex-bg);border:1px solid var(--ex-line);color:var(--ex)}.alert.info{background:var(--ns-bg);color:var(--ns)}
+.alert strong{display:block;color:var(--ink)}.alert p{margin:0;color:var(--ink)}
+.empty{text-align:center;padding:48px 20px}
+/* stepper, upload */
+.steps{display:flex;gap:8px;list-style:none;margin:0 0 22px;padding:0;flex-wrap:wrap}
+.steps li{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:#e8ecf6;color:var(--muted);font-size:.8rem;font-weight:600}
+.steps li span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;font-size:.72rem}
+.steps li.on{background:var(--navy);color:#fff}.steps li.done{background:var(--in-bg);color:var(--in)}
+.drop{border:2px dashed #aab5d6;border-radius:12px;background:#fafbff;padding:36px 20px;text-align:center;margin-bottom:14px}.drop.over{border-color:var(--brand);background:#f0f4ff}
+.drop p{margin:6px 0}.drop .actions{justify-content:center;margin-top:12px}
+.files{list-style:none;margin:0;padding:0}.files li{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.pdfb{background:var(--ex-bg);color:var(--ex);font-size:.65rem;font-weight:700;border-radius:6px;padding:6px 7px}
+.prog{height:5px;border-radius:3px;background:#e1e6f0;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:#2f8f4e;width:100%}
+.bottombar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.checks{list-style:none;margin:0;padding:0;font-size:.8rem;color:var(--muted)}.checks li{display:flex;gap:6px;align-items:center}.checks .ok{color:#2f8f4e}
+/* review cards */
+.legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:.78rem;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:18px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-bottom:20px}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column}
+.qcard header{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}.qtotal{font-size:1.4rem}.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.qcard dl{margin:0}.qcard dl>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:.85rem}
+.qcard dt{color:var(--muted)}.qcard dd{margin:0;text-align:right;font-weight:600}.qcard .notes{border-top:1px solid var(--line);padding-top:8px;font-size:.82rem;margin-bottom:12px}.qcard .notes p{margin:2px 0 0}
+.qcard footer{display:flex;gap:8px;margin-top:auto}.qcard footer .btn{flex:1;justify-content:center}
+.chk{margin-left:6px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line);border-radius:4px;font-size:.65rem;padding:0 5px;font-weight:700}
+/* results */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.tabs a{padding:7px 16px;border-radius:999px;border:1px solid #cdd5e6;background:#fff;color:var(--ink);font-weight:600;font-size:.85rem}.tabs a[aria-current=page]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.stats4{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:18px;margin-bottom:20px}.stats4 .card{margin:0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}.two-col .card{margin:0}
+.diffs{list-style:none;margin:0;padding:0}.diffs li{display:flex;gap:10px;padding:6px 0;font-size:.88rem}.diffs b{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.72rem}
+.diffs .extra b{background:var(--ex-bg);color:var(--ex)}.diffs .diff b{background:var(--ns-bg);color:var(--ns)}.diffs .missing b{background:var(--warn-bg);color:var(--warn)}
+.sbs th,.sbs td{font-size:.86rem;padding:10px 12px;min-width:150px}.sbs tbody th{color:var(--muted);font-weight:600;min-width:130px}
+.hl tr.d>*{background:#fff8dc}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid #c5cce0;vertical-align:-2px;margin-right:6px}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;cursor:pointer}.switch input{width:auto;min-height:0}
+/* quote detail */
+.seg{display:inline-flex;border:1px solid #cdd5e6;border-radius:8px;overflow:hidden;background:#fff}.seg button{border:0;background:#fff;padding:8px 14px;font:600 .8rem Inter,sans-serif;cursor:pointer;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;font-size:.85rem}.kv small{display:block;color:var(--muted)}
+.rows>div{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:.9rem}.rows>div:first-child{border-top:0}.rows .tot{font-weight:700}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}.three .card{margin:0}.three ul{list-style:none;margin:0;padding:0;font-size:.85rem}.three li{padding:3px 0}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 18px;font-size:.85rem}.fields div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0}.fields span:first-child{color:var(--muted)}
+.pdfbox{width:100%;height:640px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.dlg{border:0;border-radius:14px;padding:0;width:min(640px,94vw);max-height:92vh;color:var(--ink)}.dlg::backdrop{background:rgba(20,28,70,.5)}.dlg form{padding:24px;max-height:92vh;overflow:auto}
+#toast{position:fixed;left:0;right:0;margin:0 auto;bottom:24px;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:8px;z-index:50}#toast:not(:empty){padding:12px 20px}
+@media(max-width:1000px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.me{margin:0 0 0 auto;border:0}.side .brand{margin:0 8px 0 0}.side-new{display:none}
+.hero,.dash,.stats4,.two-col,.three,.split2{grid-template-columns:1fr}.stats,.grid3{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.kv,.fields{grid-template-columns:1fr 1fr}.site-nav,.foot{padding:12px 20px}.content{padding:20px 16px 48px}.hero h1{font-size:2.2rem}.head,.cta{flex-direction:column;align-items:flex-start}.files li{grid-template-columns:auto 1fr auto}.files li .fmeta{display:none}.two{grid-template-columns:1fr}.topbar{padding:10px 16px}}
+@media print{.side,.topbar,.actions,.tabs,#toast,.noprint{display:none!important}.app{display:block}body{background:#fff}.content{padding:0}.card{break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.hero>*,.dash>*,.stats4>*,.two-col>*,.three>*,.split2>*,.qgrid>*,.what>*{min-width:0}
+.what{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;align-items:center}
+@media(max-width:1000px){.what{grid-template-columns:1fr}.site-nav nav button.nl{display:none}.site-nav nav{gap:12px}.minitbl{display:block;overflow-x:auto}}
+.tbl{position:relative}
+.steps li span{color:var(--ink)}
+h1[tabindex="-1"]:focus{outline:none}
+.qcard header>div{min-width:0;overflow-wrap:anywhere}.qcard header .note{display:flex;gap:4px;align-items:flex-start}.qtotal{flex:none}.qcard dt{white-space:nowrap}
+.nw{white-space:nowrap}
+.sbs thead th{text-transform:none;letter-spacing:0;font-size:.92rem;color:var(--ink);font-weight:700}
+</style>
 </head>
 <body>
-  <h1>Team Counter</h1>
-  <p class="small">Website version: <strong>1</strong></p>
-
-  <p class="count" id="count">…</p>
-  <button id="addButton" disabled>Add 1</button>
-  <p id="message" class="small"></p>
-
-  <h2>Our team</h2>
-  <!-- Each teammate adds their own name here, then commits and pushes. -->
-  <ul>
-    <li>Your name here</li>
-  </ul>
-
-  <p class="small">API: <span id="apiShown">loading…</span> · API version: <span id="apiVersion">?</span></p>
-
+  <div id="root"><noscript>QuoteLens needs JavaScript to run.</noscript></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <!-- CONFIG: edit USE_MOCK, API_BASE_URL and AUTH_MODE in the next script block -->
   <script>
-    let API_BASE = "";
-
-    const $ = (id) => document.getElementById(id);
-
-    function showError(text) {
-      $("message").textContent = text;
-      $("message").className = "error";
+/* The only file to edit when the backend and sign-in are ready. */
+window.QL = {
+  views: {},
+  config: {
+    USE_MOCK: true,          // true: sample data in the browser. false: call Azure Functions.
+    API_BASE_URL: '/api',    // base URL of the Functions API
+    AUTH_MODE: 'mock',       // 'mock' or 'entra'
+    ENTRA: {
+      clientId: '',          // app registration (SPA) client ID
+      authority: '',         // e.g. https://<tenant>.ciamlogin.com/
+      knownAuthorities: [],  // e.g. ['<tenant>.ciamlogin.com']
+      scopes: []             // e.g. ['api://<api-client-id>/access_as_user']
     }
+  }
+};
+  </script>
+  <script>
+(function () {
+  const QL = window.QL, $ = QL.$ = id => document.getElementById(id);
+  QL.tok = 0; // increments on every route change so slow requests can tell they are stale
+  QL.state = { title: '', files: [], draft: null };
+  QL.SVC = { installation: 'Installation', sinkCutout: 'Sink cutout', backsplash: 'Backsplash', tearOut: 'Tear-out / removal' };
+  QL.LOW = 0.8;
+  const esc = QL.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  QL.money = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(+n) ? 0 : 2, maximumFractionDigits: 2 });
+  QL.date = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  QL.goTo = p => { location.hash = '#/' + p; };
+  QL.toast = m => { const t = $('toast'); t.textContent = m; clearTimeout(QL._t); QL._t = setTimeout(() => { t.textContent = ''; }, 5000); };
+  QL.list = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
-    // Calls one function on the API and returns its JSON answer.
-    async function callApi(functionName, method) {
-      const url = API_BASE + "/" + functionName;
-      let response;
-      try {
-        response = await fetch(url, { method: method });
-      } catch (networkError) {
-        throw new Error("Could not reach the API at " + url +
-          ". Check the API_BASE setting on the Web App and CORS on the Function App.");
-      }
-      let data;
-      try {
-        data = await response.json();
-      } catch (notJson) {
-        throw new Error("Expected JSON from " + url + " but got something else (status " +
-          response.status + "). API_BASE must be your Function App's address ending in /api.");
-      }
-      if (!response.ok) {
-        throw new Error(data.error || ("The API answered with status " + response.status));
-      }
-      return data;
-    }
+  /* icons */
+  const P = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    cols: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',
+    file: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 13l4 4L19 7"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',
+    alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+  };
+  QL.ico = (n, s) => '<svg class="ico" width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[n] + '</svg>';
+  QL.logo = () => '<span class="mark">' + QL.ico('search', 16) + '</span><span class="brandname">QuoteLens</span>';
 
-    function show(data) {
-      $("count").textContent = data.count;
-      $("apiVersion").textContent = data.apiVersion;
-    }
+  /* layouts */
+  QL.render = html => {
+    const r = $('root'); r.innerHTML = html;
+    const h = r.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    window.scrollTo(0, 0);
+  };
+  QL.site = body => {
+    const u = QL.auth.user();
+    QL.render('<header class="site-nav"><a class="brand" href="#/' + (u ? 'dashboard' : 'home') + '">' + QL.logo() + '</a><nav>' +
+      '<button class="nl" type="button" data-scroll="how">How it works</button><button class="nl" type="button" data-scroll="what">What we compare</button>' +
+      (u ? '<a href="#/dashboard">Dashboard</a>' : '<a href="#/signin">Sign in</a><a class="btn sm" href="#/signin">Get Started</a>') + '</nav></header>' + body +
+      '<footer class="foot"><span><strong>QuoteLens</strong> INST347 Cloud Computing, University of Maryland</span><span>Prototype with simulated data</span></footer>');
+    document.querySelectorAll('[data-scroll]').forEach(b => b.onclick = () => { const t = $(b.dataset.scroll); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
+  };
+  QL.me = () => {
+    const e = QL.auth.user() || '', n = e.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) || 'Guest';
+    return { name: n, first: n.split(' ')[0], initials: n.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?' };
+  };
+  QL.shell = (active, crumbs, body) => {
+    const me = QL.me(), nav = [['dashboard', 'Dashboard', 'grid'], ['comparisons', 'My Comparisons', 'cols'], ['quotes', 'My Quotes', 'file'], ['new', 'New Comparison', 'plus'], ['settings', 'Settings', 'gear']];
+    QL.render('<div class="app"><aside class="side"><a class="brand" href="#/dashboard">' + QL.logo() + '</a>' +
+      '<a class="btn side-new" href="#/new">' + QL.ico('plus') + ' New Comparison</a><nav aria-label="Main" style="display:contents">' +
+      nav.map(n => '<a class="nav" href="#/' + n[0] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + QL.ico(n[2]) + n[1] + '</a>').join('') + '</nav>' +
+      '<div class="me"><span class="avatar">' + esc(me.initials) + '</span><span>' + esc(me.name) + '<small>Demo account</small></span><a href="#/home" id="out">Sign out</a></div></aside>' +
+      '<div class="main"><div class="topbar"><nav class="crumb" aria-label="Breadcrumb">' + crumbs.map((c, i) => i === crumbs.length - 1 ? '<b>' + esc(c[0]) + '</b>' : '<a href="' + c[1] + '">' + esc(c[0]) + '</a> / ').join('') +
+      '</nav><span class="avatar">' + esc(me.initials) + '</span></div><div class="content">' + body + '</div></div></div>');
+    $('out').onclick = () => { QL.state.files = []; QL.state.draft = null; QL.auth.signOut(); };
+  };
+  QL.errorBlock = (title, msg) => '<h1>' + esc(title) + '</h1><div class="card" role="alert"><p>' + esc(msg) + '</p><button class="btn" id="retry" type="button">Try again</button> <a class="btn ghost" href="#/dashboard">Back to dashboard</a></div>';
+  QL.stepper = n => '<ol class="steps" aria-label="Progress">' + ['Name and upload', 'Process', 'Review details', 'Compare'].map((t, i) =>
+    '<li class="' + (i + 1 === n ? 'on' : i + 1 < n ? 'done' : '') + '"' + (i + 1 === n ? ' aria-current="step"' : '') + '><span>' + (i + 1) + '</span>' + t + '</li>').join('') + '</ol>';
 
-    async function start() {
-      // 1. Ask our own web server where the API lives (the API_BASE app setting).
-      try {
-        const config = await (await fetch("/config")).json();
-        API_BASE = (config.apiBase || "").replace(/\/+$/, "");
-      } catch (e) {
-        API_BASE = " ";
-      }
-      $("apiShown").textContent = API_BASE || "(not set)";
-      if (!API_BASE) {
-        showError("API_BASE is not set. Add it to the Web App's app settings: your Function App's address ending in /api.");
-        return;
-      }
+  /* quote values */
+  QL.pill = (k, t) => '<span class="pill ' + k + '">' + t + '</span>';
+  QL.svcText = v => {
+    v = v || { status: 'not_specified' };
+    if (v.status === 'included') { const d = [v.note, v.amount ? QL.money(v.amount) : ''].filter(Boolean).join(', '); return '✓ Included' + (d ? ' (' + d + ')' : ''); }
+    if (v.status === 'extra') return '+ ' + (v.amount ? QL.money(v.amount) + ' extra' : 'Extra');
+    return 'Not Specified';
+  };
+  QL.svcPill = v => { const t = QL.svcText(v); return QL.pill(t[0] === '✓' ? 'in' : t[0] === '+' ? 'ex' : 'ns', esc(t)); };
+  QL.ppsf = q => q.squareFootage > 0 ? q.totalPrice / q.squareFootage : null;
+  QL.plain = (q, k) => {
+    if (QL.SVC[k]) return QL.svcText(q[k]);
+    if (k === 'totalPrice' || k === 'fabrication') return q[k] ? QL.money(q[k]) : 'Not Specified';
+    if (k === 'squareFootage') return q[k] + ' sq ft';
+    if (k === 'ppsf') return QL.ppsf(q) == null ? 'Not Specified' : QL.money(QL.ppsf(q)) + ' / sq ft';
+    return String(q[k] == null ? '' : q[k]).trim() || 'Not Specified';
+  };
+  QL.val = (q, k) => {
+    const p = QL.plain(q, k);
+    if (p === 'Not Specified') return QL.pill('ns', 'Not Specified');
+    if (QL.SVC[k]) return QL.svcPill(q[k]);
+    return esc(p) + (k === 'ppsf' ? '<span class="tag">Calculated</span>' : '');
+  };
+  QL.counts = q => ({
+    ns: Object.keys(QL.SVC).filter(k => !q[k] || q[k].status === 'not_specified').length + (String(q.otherItems || '').trim() ? 0 : 1),
+    ex: Object.keys(QL.SVC).filter(k => q[k] && q[k].status === 'extra').length
+  });
+  QL.swatch = q => {
+    const c = String(q.materialColor || '').toLowerCase();
+    const col = /black/.test(c) ? '#14161c' : /white/.test(c) ? '#f3f1ea' : /gr[ae]y|concrete/.test(c) ? '#8b929e' : /blue/.test(c) ? '#5a7bb0' : /brown|beige|tan/.test(c) ? '#a58b6b' : '#aab3c8';
+    return '<span class="sw" style="background:' + col + '"></span>';
+  };
+  QL.statusPill = s => s === 'completed' ? QL.pill('in', 'Completed') : QL.pill('blue', 'Active');
+  QL.subtitle = c => {
+    const t = Array.from(new Set(c.quotes.map(q => q.materialType).filter(Boolean))), low = t.map((x, i) => i ? x.toLowerCase() : x);
+    return !t.length ? '—' : (t.length === 2 && c.quotes.length === 2) ? low.join(' vs. ') : QL.list(low);
+  };
+  QL.compRows = (list, del) => list.map(c => '<tr><td><strong>' + esc(c.title) + '</strong><div class="note">' + esc(QL.subtitle(c)) + '</div></td><td>' + c.quotes.length + ' quotes</td><td>' + QL.date(c.createdAt) +
+    '</td><td>' + QL.statusPill(c.status) + '</td><td class="ta-r"><a class="btn ghost sm" href="#/compare/' + c.id + '">View Comparison</a>' +
+    (del ? '<button class="link" type="button" data-del="' + c.id + '" data-title="' + esc(c.title) + '" aria-label="Delete ' + esc(c.title) + '">Delete</button>' : '') + '</td></tr>').join('');
 
-      // 2. Read the current count.
-      try {
-        show(await callApi("getCount", "GET"));
-        $("addButton").disabled = false;
-      } catch (error) {
-        showError(error.message);
-      }
-    }
+  /* analysis: everything on the results page is derived from the confirmed quotes */
+  const extraOf = q => Object.keys(QL.SVC).reduce((s, k) => s + (q[k] && q[k].status === 'extra' ? (+q[k].amount || 0) : 0), 0);
+  const group = (qs, fn) => { const m = {}; qs.forEach(q => { (m[fn(q)] = m[fn(q)] || []).push(q.contractor); }); return m; };
+  QL.analyze = c => {
+    const qs = c.quotes, lowest = qs.reduce((a, b) => b.totalPrice < a.totalPrice ? b : a), highest = qs.reduce((a, b) => b.totalPrice > a.totalPrice ? b : a);
+    const withExtras = qs.map(q => ({ q, extra: extraOf(q), total: q.totalPrice + extraOf(q) })), best = withExtras.reduce((a, b) => b.total < a.total ? b : a);
+    const diffs = [];
+    qs.forEach(q => Object.keys(QL.SVC).forEach(k => { const v = q[k]; if (v && v.status === 'extra') diffs.push({ kind: 'extra', mark: '+', text: k === 'installation' ?
+      q.contractor + ' does not include installation in its total (' + QL.money(v.amount) + ' extra).' : q.contractor + ' charges extra for the ' + QL.SVC[k].toLowerCase() + ' (' + QL.money(v.amount) + ' extra).' }); }));
+    const mat = group(qs, q => q.materialType || 'Unknown'), sq = group(qs, q => q.squareFootage + ' sq ft');
+    if (Object.keys(mat).length > 1) diffs.push({ kind: 'diff', mark: '≠', text: 'Different materials: ' + Object.keys(mat).map(k => k + ' (' + mat[k].join(', ') + ')').join(' vs. ') + '.' });
+    if (Object.keys(sq).length > 1) diffs.push({ kind: 'diff', mark: '≠', text: 'Different square footage: ' + Object.keys(sq).map(k => k + ' (' + sq[k].join(', ') + ')').join(' vs. ') + '.' });
+    Object.keys(QL.SVC).forEach(k => { const m = qs.filter(q => !q[k] || q[k].status === 'not_specified').map(q => q.contractor); if (m.length) diffs.push({ kind: 'missing', mark: '?', text: QL.SVC[k] + ' not specified: ' + m.join(', ') + '.' }); });
+    const lx = withExtras.find(w => w.q === lowest);
+    let notes = lowest.contractor + ' has the lowest stated price at ' + QL.money(lowest.totalPrice);
+    notes += lx.extra ? ', but its listed extras add ' + QL.money(lx.extra) + ', bringing it to ' + QL.money(lx.total) + '. ' : '. ';
+    if (best.q !== lowest) notes += 'After listed extras, ' + best.q.contractor + ' is lowest at ' + QL.money(best.total) + '. ';
+    if (Object.keys(sq).length > 1) notes += 'Square footage differs across quotes, so confirm the measurements before comparing prices. ';
+    notes += "QuoteLens doesn't pick a winner. Price is one factor: material, warranty, reviews, and schedule matter too.";
+    return { lowest, highest, diff: highest.totalPrice - lowest.totalPrice, withExtras, diffs, notes };
+  };
+  const SHORT = { installation: 'installation', sinkCutout: 'sink cutout', backsplash: 'backsplash', tearOut: 'tear-out' };
+  const orList = a => a.length < 3 ? a.join(' or ') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1];
+  QL.alert = c => {
+    const qs = c.quotes, K = Object.keys(QL.SVC), isEx = (q, k) => q[k] && q[k].status === 'extra', isNs = (q, k) => !q[k] || q[k].status === 'not_specified';
+    const ex = K.filter(k => qs.some(q => isEx(q, k))), exN = qs.filter(q => K.some(k => isEx(q, k))).length;
+    if (ex.length) return { level: 'warn', title: c.title, text: exN + ' quote' + (exN > 1 ? 's list' : ' lists') + ' separately priced items: ' + QL.list(ex.map(k => SHORT[k])) + '.' };
+    const ms = K.filter(k => qs.some(q => isNs(q, k))), msN = qs.filter(q => K.some(k => isNs(q, k))).length;
+    return ms.length ? { level: 'info', title: c.title, text: msN + ' quote' + (msN > 1 ? 's don\'t' : ' doesn\'t') + ' mention ' + orList(ms.map(k => SHORT[k])) + '. Check the extracted details.' } : null;
+  };
+})();
+  </script>
+  <script>
+/* Sign-in. 'mock' accepts any email. 'entra' uses Microsoft Entra External ID through MSAL.js.
+   The Entra path is written to the MSAL browser API but needs real tenant values to test. */
+QL.auth = (function () {
+  const cfg = QL.config, KEY = 'ql.user';
+  const MSAL_URL = 'https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/lib/msal-browser.min.js';
+  let app = null, account = null;
 
-    $("addButton").addEventListener("click", async () => {
-      $("addButton").disabled = true;
-      try {
-        show(await callApi("addOne", "POST"));
-        $("message").textContent = "";
-      } catch (error) {
-        showError(error.message);
-      }
-      $("addButton").disabled = false;
+  function loadMsal() {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = MSAL_URL; s.onload = resolve;
+      s.onerror = () => reject(new Error('Could not load the Microsoft sign-in library.'));
+      document.head.appendChild(s);
     });
+  }
+  async function init() {
+    if (cfg.AUTH_MODE !== 'entra') return;
+    await loadMsal();
+    const e = cfg.ENTRA;
+    app = new msal.PublicClientApplication({
+      auth: { clientId: e.clientId, authority: e.authority, knownAuthorities: e.knownAuthorities, redirectUri: location.origin + location.pathname },
+      cache: { cacheLocation: 'sessionStorage' }
+    });
+    await app.initialize();
+    const r = await app.handleRedirectPromise();
+    account = (r && r.account) || app.getAllAccounts()[0] || null;
+  }
+  const mode = () => cfg.AUTH_MODE;
+  const user = () => cfg.AUTH_MODE === 'entra' ? (account && (account.name || account.username)) : sessionStorage.getItem(KEY);
+  const signInMock = email => sessionStorage.setItem(KEY, email);
+  const signInEntra = () => app.loginRedirect({ scopes: cfg.ENTRA.scopes });
+  function signOut() {
+    if (cfg.AUTH_MODE === 'entra') return app.logoutRedirect({ account });
+    sessionStorage.removeItem(KEY);
+  }
+  async function getToken() {
+    if (cfg.AUTH_MODE !== 'entra') return null;
+    try { return (await app.acquireTokenSilent({ scopes: cfg.ENTRA.scopes, account })).accessToken; }
+    catch (e) { await app.acquireTokenRedirect({ scopes: cfg.ENTRA.scopes }); return null; }
+  }
+  return { init, mode, user, signInMock, signInEntra, signOut, getToken };
+})();
+  </script>
+  <script>
+/* One API surface, two implementations. Views only call QL.api.*.
+   Mock mode keeps data in the browser. Real mode calls the Azure Functions (see docs/API.md). */
+(function () {
+  const QL = window.QL, cfg = QL.config;
+  const delay = ms => new Promise(r => setTimeout(r, ms));
+  const uid = p => p + '_' + Math.random().toString(36).slice(2, 8);
+  const clone = o => JSON.parse(JSON.stringify(o));
 
-    start();
+  /* ---------- Mock data ---------- */
+  const KEY = 'quotelens.comparisons';
+  const D = o => Object.assign({ status: 'confirmed', fabrication: 0, edgeProfile: 'Eased', otherItems: '', notes: '', installation: { status: 'included' },
+    sinkCutout: { status: 'not_specified' }, backsplash: { status: 'not_specified' }, tearOut: { status: 'not_specified' },
+    contact: { name: '', phone: '', email: '' }, lineItems: [], confidence: {} }, o);
+  const SAMPLES = [
+    D({ contractor: 'ABC Countertops', quoteNumber: 'EST-2291', quoteDate: 'Oct 14, 2026', materialType: 'Granite', materialColor: 'Steel Gray', totalPrice: 8750, squareFootage: 42, fabrication: 1700,
+      installation: { status: 'included', amount: 1200 }, sinkCutout: { status: 'included' }, backsplash: { status: 'included', amount: 600, note: '4 in.' },
+      notes: 'Price valid 30 days. Plumbing disconnect and reconnect by others.', contact: { name: 'John Doe', phone: '301-555-0123', email: 'john@abccountertops.com' },
+      lineItems: [{ description: 'Steel Gray granite, 3 cm (42 sq ft)', amount: 5250 }, { description: 'Fabrication', amount: 1700 }, { description: 'Installation', amount: 1200 }, { description: '4 in. backsplash', amount: 600 }, { description: 'Undermount sink cutout', amount: null }],
+      confidence: { contractor: 0.97, totalPrice: 0.95, squareFootage: 0.92 } }),
+    D({ contractor: 'Premier Stone', quoteNumber: 'PS-1047', quoteDate: 'Oct 17, 2026', materialType: 'Quartz', materialColor: 'Calacatta White', totalPrice: 9980, squareFootage: 42, fabrication: 1890,
+      installation: { status: 'included', amount: 1370 }, sinkCutout: { status: 'extra', amount: 250 }, otherItems: 'Template visit: included',
+      notes: 'Sink cutout billed separately. Final price set after template measurement.', contact: { name: 'Maria Lopez', phone: '301-555-0142', email: 'maria@premierstone.com' },
+      lineItems: [{ description: 'Calacatta White quartz slab (42 sq ft)', amount: 6720 }, { description: 'Fabrication', amount: 1890 }, { description: 'Installation', amount: 1370 }, { description: 'Sink cutout (extra)', amount: 250, extra: true }],
+      confidence: { contractor: 0.96, totalPrice: 0.94, squareFootage: 0.9 } }),
+    D({ contractor: 'Modern Surfaces', quoteNumber: 'MS-3310', quoteDate: 'Oct 26, 2026', materialType: 'Granite', materialColor: 'Black Pearl', totalPrice: 8200, squareFootage: 40, fabrication: 1800,
+      edgeProfile: 'Half bullnose', installation: { status: 'extra', amount: 600 }, sinkCutout: { status: 'included' }, backsplash: { status: 'included', amount: 800, note: '4 in.' }, tearOut: { status: 'included' },
+      notes: 'Installation quoted separately. 40 sq ft based on homeowner sketch, to be confirmed at template.', contact: { name: 'Sam Patel', phone: '301-555-0177', email: 'sam@modernsurfaces.com' },
+      lineItems: [{ description: 'Black Pearl granite slab (40 sq ft)', amount: 5600 }, { description: 'Fabrication', amount: 1800 }, { description: '4 in. backsplash', amount: 800 }, { description: 'Installation (extra)', amount: 600, extra: true }],
+      confidence: { contractor: 0.96, totalPrice: 0.93, squareFootage: 0.58 } })
+  ];
+  const mkQ = o => Object.assign({ id: uid('q'), fileName: o.contractor.replace(/\W+/g, '_') + '.pdf' }, clone(D(o)));
+  const SEED = () => [
+    { id: uid('c'), title: 'Bathroom Vanity', status: 'active', createdAt: '2026-10-27T12:00:00Z', quotes: [
+      mkQ({ contractor: 'Stone Works', materialType: 'Quartz', materialColor: 'Pure White', totalPrice: 2480, squareFootage: 12, sinkCutout: { status: 'included' }, backsplash: { status: 'included' }, tearOut: { status: 'included' } }),
+      mkQ({ contractor: 'Marble & Co', materialType: 'Marble', materialColor: 'Carrara', totalPrice: 3150, squareFootage: 12, sinkCutout: { status: 'included' } })] },
+    { id: uid('c'), title: 'Kitchen Renovation', status: 'active', createdAt: '2026-10-26T12:00:00Z', quotes: SAMPLES.map((s, i) => Object.assign({ id: uid('q'), fileName: ['ABC_Countertops_Estimate.pdf', 'PremierStone_Quote_1047.pdf', 'Modern_Surfaces_Kitchen.pdf'][i] }, clone(s))) },
+    { id: uid('c'), title: 'Basement Bar', status: 'completed', createdAt: '2026-10-12T12:00:00Z', quotes: [
+      mkQ({ contractor: 'Granite Direct', materialType: 'Granite', materialColor: 'Absolute Black', totalPrice: 4200, squareFootage: 20, sinkCutout: { status: 'included' }, backsplash: { status: 'included' }, tearOut: { status: 'included' } }),
+      mkQ({ contractor: 'QuartzPlus', materialType: 'Quartz', materialColor: 'Concrete Gray', totalPrice: 4650, squareFootage: 20, sinkCutout: { status: 'included' }, backsplash: { status: 'included' }, tearOut: { status: 'included' } })] }
+  ];
+  const pending = {}, pdfUrls = {};
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+  const write = l => localStorage.setItem(KEY, JSON.stringify(l));
+  const find = id => { const c = read().find(x => x.id === id); if (!c) throw new Error('We could not find that comparison.'); return c; };
+
+  const mock = {
+    async createComparison(title) { await delay(150); return { id: uid('c'), title }; },
+    async uploadQuote(cid, file, index) { await delay(350); const quoteId = uid('q'); pending[quoteId] = { index, file }; pdfUrls[quoteId] = URL.createObjectURL(file); return { quoteId, fileName: file.name }; },
+    async extractQuote(quoteId) {
+      await delay(700);
+      const p = pending[quoteId]; if (!p) throw new Error('Quote not found.');
+      if (/fail/i.test(p.file.name)) throw new Error('We could not read this PDF. Try a clearer copy.');
+      return Object.assign({ id: quoteId, fileName: p.file.name, status: 'extracted' }, clone(SAMPLES[p.index % SAMPLES.length]));
+    },
+    async confirmComparison(id, title, quotes) {
+      await delay(200);
+      const old = read().find(c => c.id === id), c = { id, title, status: 'active', createdAt: old ? old.createdAt : new Date().toISOString(), quotes: quotes.map(q => Object.assign({}, q, { status: 'confirmed' })) };
+      write([c].concat(read().filter(x => x.id !== id))); return c;
+    },
+    async listComparisons() { await delay(120); return read().sort((a, b) => b.createdAt.localeCompare(a.createdAt)); },
+    async getComparison(id) { await delay(80); return find(id); },
+    async deleteComparison(id) { await delay(80); write(read().filter(c => c.id !== id)); },
+    async updateQuote(cid, quote) { const all = read(), c = all.find(x => x.id === cid); if (!c) throw new Error('We could not find that comparison.'); c.quotes = c.quotes.map(q => q.id === quote.id ? quote : q); write(all); return c; },
+    async setStatus(cid, status) { const all = read(), c = all.find(x => x.id === cid); if (!c) throw new Error('We could not find that comparison.'); c.status = status; write(all); return c; },
+    async getPdfUrl(quoteId) { return pdfUrls[quoteId] || null; },
+    async seedSample() { write(SEED().concat(read())); },
+    async clearAll() { write([]); }
+  };
+
+  /* ---------- Real (Azure Functions) ---------- */
+  async function call(method, path, body, isForm) {
+    const headers = {}, token = await QL.auth.getToken();
+    if (token) headers.Authorization = 'Bearer ' + token;
+    if (body && !isForm) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body); }
+    let r;
+    try { r = await fetch(cfg.API_BASE_URL + path, { method, headers, body }); }
+    catch (e) { throw new Error('Could not reach the server. Check your connection and try again.'); }
+    if (!r.ok) {
+      let msg = r.status === 401 ? 'Your session expired. Sign in again.' : r.status === 404 ? 'We could not find that.' : 'Something went wrong. Try again.';
+      try { const j = await r.json(); if (j && j.message) msg = j.message; } catch (e) { /* keep default */ }
+      throw new Error(msg);
+    }
+    return r.status === 204 ? null : r.json();
+  }
+  const real = {
+    createComparison: title => call('POST', '/comparisons', { title }),
+    uploadQuote: (cid, file) => { const f = new FormData(); f.append('file', file); return call('POST', '/comparisons/' + cid + '/quotes', f, true); },
+    extractQuote: qid => call('POST', '/quotes/' + qid + '/extract'),
+    confirmComparison: (id, title, quotes) => call('PUT', '/comparisons/' + id + '/confirm', { title, quotes }),
+    listComparisons: () => call('GET', '/comparisons'),
+    getComparison: id => call('GET', '/comparisons/' + id),
+    deleteComparison: id => call('DELETE', '/comparisons/' + id),
+    updateQuote: (cid, q) => call('PUT', '/comparisons/' + cid + '/quotes/' + q.id, q),
+    setStatus: (cid, status) => call('PATCH', '/comparisons/' + cid, { status }),
+    getPdfUrl: async qid => (await call('GET', '/quotes/' + qid + '/pdf')).url
+  };
+
+  QL.api = cfg.USE_MOCK ? mock : real;
+})();
+  </script>
+  <script>
+QL.views.home = function () {
+  const I = QL.ico;
+  QL.site('<div class="wrap"><section class="hero"><div><span class="chipline">For homeowners comparing countertop estimates</span>' +
+    '<h1>Compare Countertop Quotes with Confidence</h1><p class="lead">Upload estimates from different countertop contractors and see pricing, materials, and included services side by side. Make an informed decision without sorting through multiple PDFs.</p>' +
+    '<div class="actions"><a class="btn" href="#/signin">Get Started ' + I('arrow', 16) + '</a><button class="btn ghost" type="button" data-scroll="how">See How It Works</button></div></div>' +
+    '<div class="card"><div class="cardhead"><div><div class="note">EXAMPLE COMPARISON</div><h2>Kitchen Renovation · 3 quotes</h2></div><span class="pill ns">Sample data</span></div>' +
+    '<table class="minitbl"><thead><tr><th>Contractor</th><th>Material</th><th>Total</th><th>Installation</th></tr></thead><tbody>' +
+    '<tr><td><strong>ABC Countertops</strong></td><td>Granite, Steel Gray</td><td>$8,750</td><td>' + QL.pill('in', '✓ Included') + '</td></tr>' +
+    '<tr><td><strong>Premier Stone</strong></td><td>Quartz, Calacatta White</td><td>$9,980</td><td>' + QL.pill('in', '✓ Included') + '</td></tr>' +
+    '<tr><td><strong>Modern Surfaces</strong></td><td>Granite, Black Pearl</td><td>$8,200</td><td>' + QL.pill('ex', '+ $600 extra') + '</td></tr></tbody></table>' +
+    '<p class="alert info" style="margin:14px 0 0">' + I('info', 16) + '<span>The lowest stated price is not always the lowest complete project. Modern Surfaces quotes $8,200, but installation is $600 extra.</span></p></div></section></div>' +
+    '<section class="section white" id="how"><div class="wrap"><div class="eyebrow">How it works</div><h2>Three steps from a pile of PDFs to a clear comparison</h2><div class="grid3">' +
+    [['upload', 'Step 1', 'Upload Your Quotes', 'Upload PDF estimates received from countertop contractors.'], ['file', 'Step 2', 'Extract the Details', 'QuoteLens analyzes each document and organizes important information such as pricing, materials, square footage, and installation services.'], ['cols', 'Step 3', 'Compare Your Options', 'View the quotes side by side to understand differences and choose the option that works best for your project.']]
+      .map(s => '<div class="step"><span class="ic">' + I(s[0]) + '</span><div class="note">' + s[1] + '</div><h3>' + s[2] + '</h3><p class="note">' + s[3] + '</p></div>').join('') + '</div></div></section>' +
+    '<section class="section" id="what"><div class="wrap what"><div><div class="eyebrow">What we compare</div><h2>Line up the details that change the real price</h2>' +
+    '<p class="lead">Two quotes can look $500 apart and end up the same once you add the sink cutout, the tear-out, and the install. QuoteLens shows what each contractor included, what costs extra, and what the quote never mentions.</p></div><div class="grid2">' +
+    [['Material and color', 'Granite, quartz, marble, quartzite, and the exact color named on each quote.'], ['Square footage and $/sq ft', 'Flags quotes measured at different sizes, so a lower total isn\'t just less stone.'],
+     ['Included vs. extra services', 'Fabrication, installation, sink cutouts, backsplash, edge profile, and tear-out.'], ['Missing information', 'Anything a quote leaves out shows as Not Specified, never as $0.']]
+      .map(c => '<div class="card" style="margin:0"><h3>' + c[0] + '</h3><p class="note" style="margin:0">' + c[1] + '</p></div>').join('') + '</div></div></section>' +
+    '<section class="azure"><div class="wrap"><div class="eyebrow" style="color:#aab4ee">Planned architecture</div><h2>Designed to run on Microsoft Azure</h2>' +
+    '<p class="lead">This prototype runs on mock data. Each piece below maps to the Azure service the production build will use.</p><div class="tiles">' +
+    [['App Service', 'Hosts the web app'], ['Azure Functions', 'Read and write APIs'], ['Blob Storage', 'Original PDFs'], ['Document Intelligence', 'Reads the PDFs'], ['Cosmos DB', 'Users, quotes, comparisons'], ['Entra External ID', 'Sign-in and tokens']]
+      .map(t => '<div class="tile"><strong>' + t[0] + '</strong>' + t[1] + '</div>').join('') + '</div></div></section>' +
+    '<div class="wrap"><div class="cta"><div><h2 style="font-size:1.4rem;color:var(--navy)">Have two or more countertop quotes?</h2><p class="lead" style="margin:0">Upload them and see the differences in a few minutes.</p></div><a class="btn" href="#/signin">Get Started</a></div></div>');
+};
+  </script>
+  <script>
+QL.views.signin = function () {
+  const mock = QL.auth.mode() !== 'entra';
+  QL.site('<div class="center"><form class="card" id="f" novalidate><h1 style="font-size:1.6rem">Sign in</h1><p class="lead">Compare countertop quotes in a few minutes.</p>' +
+    (mock ? '<div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="email"></div><div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>' : '') +
+    '<p class="err" id="err" role="alert"></p><button class="btn" type="submit" style="width:100%;justify-content:center">' + (mock ? 'Sign in' : 'Sign in with Microsoft') + '</button>' +
+    (mock ? '<p class="note" style="margin:14px 0 0">Prototype sign-in: any email and password works. Set AUTH_MODE to "entra" in js/config.js for Microsoft Entra External ID.</p>' : '') + '</form></div>');
+  QL.$('f').onsubmit = e => {
+    e.preventDefault();
+    if (!mock) { QL.auth.signInEntra().catch(err => { QL.$('err').textContent = err.message; }); return; }
+    const em = QL.$('em').value.trim();
+    if (!em || !QL.$('pw').value) { QL.$('err').textContent = 'Enter your email and password.'; return; }
+    QL.auth.signInMock(em); QL.goTo('dashboard');
+  };
+};
+  </script>
+  <script>
+QL.views.dashboard = async function () {
+  const { $, esc } = QL, tok = QL.tok, crumbs = [['Dashboard']];
+  QL.shell('dashboard', crumbs, '<h1>Dashboard</h1><p class="lead" role="status">Loading your comparisons…</p>');
+  let list;
+  try { list = await QL.api.listComparisons(); }
+  catch (e) { if (tok !== QL.tok) return; QL.shell('dashboard', crumbs, QL.errorBlock('Dashboard', e.message)); $('retry').onclick = () => QL.views.dashboard(); return; }
+  if (tok !== QL.tok) return;
+  const act = list.filter(c => c.status !== 'completed'), done = list.filter(c => c.status === 'completed'), nq = list.reduce((s, c) => s + c.quotes.length, 0);
+  const names = a => a.map(c => esc(c.title)).join(', ') || 'None yet';
+  const stat = (t, n, sub, ic) => '<div class="card stat"><div class="top"><span>' + t + '</span>' + QL.ico(ic) + '</div><div class="big">' + n + '</div><div class="note">' + sub + '</div></div>';
+  const alerts = act.map(QL.alert).filter(Boolean).slice(0, 3);
+  const head = '<div class="head"><div><h1>Welcome back, ' + esc(QL.me().first) + '</h1><p class="lead">Manage your countertop quotes and compare your options.</p></div><a class="btn" href="#/new">' + QL.ico('plus') + ' New Comparison</a></div>';
+  if (!list.length) {
+    QL.shell('dashboard', crumbs, head + '<div class="card empty"><h2>No comparisons yet</h2><p class="lead" style="margin:8px auto 18px">Upload two or more quotes for the same job to see them side by side.</p><div class="actions" style="justify-content:center"><a class="btn" href="#/new">Upload quotes</a>' +
+      (QL.config.USE_MOCK ? '<button class="btn ghost" id="seed" type="button">Load sample data</button>' : '') + '</div></div>');
+    if ($('seed')) $('seed').onclick = async () => { await QL.api.seedSample(); QL.views.dashboard(); };
+    return;
+  }
+  QL.shell('dashboard', crumbs, head + '<div class="stats">' + stat('Total Quotes', nq, 'Across ' + list.length + ' project' + (list.length > 1 ? 's' : ''), 'file') + stat('Active Comparisons', act.length, names(act), 'clock') +
+    stat('Completed Comparisons', done.length, names(done), 'check') + '</div><div class="dash"><section class="card"><div class="cardhead"><h2>Recent Comparisons</h2><a href="#/comparisons">View all</a></div><div class="tbl"><table>' +
+    '<thead><tr><th>Comparison</th><th>Quotes</th><th>Created</th><th>Status</th><th><span class="sr">Action</span></th></tr></thead><tbody>' + QL.compRows(list.slice(0, 5)) + '</tbody></table></div></section>' +
+    '<aside class="card"><h2 style="margin-bottom:14px">Needs a look</h2>' + (alerts.length ? alerts.map(a => '<div class="alert ' + a.level + '">' + QL.ico(a.level === 'warn' ? 'alert' : 'file', 18) + '<div><strong>' + esc(a.title) + '</strong><p>' + esc(a.text) + '</p></div></div>').join('') : '<p class="note">Nothing needs attention right now.</p>') + '</aside></div>');
+};
+  </script>
+  <script>
+QL.views.comparisons = async function () {
+  const { $, esc } = QL, tok = QL.tok, crumbs = [['Dashboard', '#/dashboard'], ['My Comparisons']];
+  QL.shell('comparisons', crumbs, '<h1>My Comparisons</h1><p class="lead" role="status">Loading…</p>');
+  let list; try { list = await QL.api.listComparisons(); } catch (e) { if (tok !== QL.tok) return; QL.shell('comparisons', crumbs, QL.errorBlock('My Comparisons', e.message)); $('retry').onclick = () => QL.views.comparisons(); return; }
+  if (tok !== QL.tok) return;
+  QL.shell('comparisons', crumbs, '<div class="head"><div><h1>My Comparisons</h1><p class="lead">Every project you have compared.</p></div><a class="btn" href="#/new">' + QL.ico('plus') + ' New Comparison</a></div>' +
+    (list.length ? '<div class="card tbl"><table><thead><tr><th>Comparison</th><th>Quotes</th><th>Created</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' + QL.compRows(list, true) + '</tbody></table></div>' :
+      '<div class="card empty"><p>No comparisons yet.</p><a class="btn" href="#/new">Start one</a></div>'));
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('Delete "' + b.dataset.title + '"? This cannot be undone.')) return;
+    try { await QL.api.deleteComparison(b.dataset.del); QL.toast('Comparison deleted.'); QL.views.comparisons(); } catch (e) { QL.toast(e.message); }
+  });
+};
+QL.views.quotes = async function () {
+  const { $, esc } = QL, tok = QL.tok, crumbs = [['Dashboard', '#/dashboard'], ['My Quotes']];
+  QL.shell('quotes', crumbs, '<h1>My Quotes</h1><p class="lead" role="status">Loading…</p>');
+  let list; try { list = await QL.api.listComparisons(); } catch (e) { if (tok !== QL.tok) return; QL.shell('quotes', crumbs, QL.errorBlock('My Quotes', e.message)); $('retry').onclick = () => QL.views.quotes(); return; }
+  if (tok !== QL.tok) return;
+  const rows = [].concat.apply([], list.map(c => c.quotes.map(q => '<tr><td><strong>' + esc(q.contractor) + '</strong></td><td>' + esc(c.title) + '</td><td>' + esc(q.materialType) + ', ' + esc(q.materialColor) + '</td><td>' + QL.money(q.totalPrice) +
+    '</td><td>' + q.squareFootage + ' sq ft</td><td class="ta-r"><a class="btn ghost sm" href="#/quote/' + c.id + '/' + q.id + '">View details</a></td></tr>')));
+  QL.shell('quotes', crumbs, '<div class="head"><div><h1>My Quotes</h1><p class="lead">All quotes across your projects.</p></div></div>' +
+    (rows.length ? '<div class="card tbl"><table><thead><tr><th>Contractor</th><th>Project</th><th>Material</th><th>Total</th><th>Size</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<div class="card empty"><p>No quotes yet.</p></div>'));
+};
+QL.views.settings = function () {
+  const me = QL.me(), mock = QL.config.USE_MOCK;
+  QL.shell('settings', [['Dashboard', '#/dashboard'], ['Settings']], '<h1>Settings</h1><div class="card"><h2 style="margin-bottom:12px">Account</h2><p><strong>' + QL.esc(me.name) + '</strong><br><span class="note">' + QL.esc(QL.auth.user() || '') + '</span></p></div>' +
+    '<div class="card"><h2 style="margin-bottom:12px">Data</h2><p class="note">' + (mock ? 'This prototype stores data in this browser only (simulated data).' : 'Connected to the QuoteLens API.') + '</p>' +
+    (mock ? '<div class="actions"><button class="btn ghost" id="load" type="button">Load sample data</button><button class="btn ghost" id="clear" type="button">Clear saved data</button></div>' : '') + '</div>');
+  if (mock) {
+    QL.$('load').onclick = async () => { await QL.api.seedSample(); QL.toast('Sample data added.'); };
+    QL.$('clear').onclick = async () => { if (confirm('Delete all saved comparisons in this browser?')) { await QL.api.clearAll(); QL.toast('Saved data cleared.'); } };
+  }
+};
+  </script>
+  <script>
+QL.views.new = function () {
+  const { $, esc, state: S } = QL, MAX = 5, MAXB = 20 * 1048576, crumbs = [['My Comparisons', '#/comparisons'], ['New Comparison']];
+  const size = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+  QL.shell('new', crumbs, QL.stepper(1) + '<h1>New Comparison</h1><p class="lead">Name your project and upload 2 to 5 contractor quotes as PDFs.</p>' +
+    '<div class="card"><label for="pname">Project name</label><input id="pname" value="' + esc(S.title) + '" placeholder="e.g. Kitchen Renovation"><p class="hint">Use something you\'ll recognize later, like the room or the address.</p></div>' +
+    '<div class="card"><div class="cardhead"><h2>Contractor quotes</h2><span class="note" id="count"></span></div><div class="drop" id="drop">' + QL.ico('upload', 28) +
+    '<p><strong>Drag and drop PDF quotes here</strong></p><p class="note">PDF only · up to 5 files · 20 MB each</p><div class="actions"><button class="btn sm" id="browse" type="button">Browse files</button>' +
+    (QL.config.USE_MOCK ? '<button class="btn ghost sm" id="sample" type="button">Add 3 sample quotes</button>' : '') + '</div>' +
+    '<input id="pick" class="sr" type="file" accept="application/pdf" multiple tabindex="-1"><input id="rep" class="sr" type="file" accept="application/pdf" tabindex="-1"></div>' +
+    '<p class="err" id="msg" role="alert"></p><ul class="files" id="files"></ul></div>' +
+    '<div class="bottombar"><ul class="checks" id="checks"></ul><div class="actions"><a class="btn ghost" href="#/dashboard">Cancel</a><button class="btn" id="start" type="button" disabled>Start processing ' + QL.ico('arrow', 16) + '</button></div></div>');
+  let repIdx = -1;
+  const draw = () => {
+    $('files').innerHTML = S.files.map((f, i) => '<li><span class="pdfb">PDF</span><div><strong>' + esc(f.name) + '</strong><div class="prog"><i></i></div></div><span class="note fmeta">' + size(f.size) + ' · Ready</span>' +
+      '<button class="btn ghost sm" type="button" data-rep="' + i + '">Replace</button><button class="link" type="button" data-rm="' + i + '" aria-label="Remove ' + esc(f.name) + '">Remove</button></li>').join('');
+    $('count').textContent = S.files.length + ' of ' + MAX + ' added';
+    const named = $('pname').value.trim(), n = S.files.length, ok = named && n >= 2;
+    const c = (t, y) => '<li class="' + (y ? 'ok' : '') + '">' + (y ? QL.ico('check', 14) : '○') + ' ' + t + '</li>';
+    $('checks').innerHTML = c(named ? 'Project name added' : 'Add a project name', named) + c(n + ' quote' + (n === 1 ? '' : 's') + ' added' + (n < 2 ? ' (need at least 2)' : ''), n >= 2) + c('All files ready', n > 0);
+    $('start').disabled = !ok;
+    $('files').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.files.splice(+b.dataset.rm, 1); draw(); });
+    $('files').querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { repIdx = +b.dataset.rep; $('rep').click(); });
+  };
+  const ok = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  const add = list => {
+    const all = Array.from(list), msgs = []; let good = all.filter(ok);
+    if (good.length < all.length) msgs.push((all.length - good.length) + ' file(s) skipped. Only PDFs are supported.');
+    const big = good.filter(f => f.size > MAXB); if (big.length) { msgs.push(big.length + ' file(s) over 20 MB skipped.'); good = good.filter(f => f.size <= MAXB); }
+    if (S.files.length + good.length > MAX) { msgs.push('You can add up to ' + MAX + ' quotes.'); good = good.slice(0, MAX - S.files.length); }
+    S.files = S.files.concat(good); $('msg').textContent = msgs.join(' '); draw();
+  };
+  $('browse').onclick = () => $('pick').click();
+  $('pick').onchange = e => { add(e.target.files); e.target.value = ''; };
+  $('rep').onchange = e => { const f = e.target.files[0]; if (f && ok(f)) { S.files[repIdx] = f; $('msg').textContent = ''; } else if (f) $('msg').textContent = 'Only PDFs are supported.'; e.target.value = ''; draw(); };
+  $('pname').oninput = draw;
+  if ($('sample')) $('sample').onclick = () => { const names = ['ABC_Countertops_Estimate.pdf', 'PremierStone_Quote_1047.pdf', 'Modern_Surfaces_Kitchen.pdf']; if (!$('pname').value.trim()) $('pname').value = 'Kitchen Renovation'; S.files = names.map(n => new File(['%PDF-1.4 sample'], n, { type: 'application/pdf' })); $('msg').textContent = ''; draw(); };
+  ['dragover', 'dragenter'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => $('drop').addEventListener(ev, () => $('drop').classList.remove('over')));
+  $('drop').addEventListener('drop', e => { e.preventDefault(); add(e.dataTransfer.files); });
+  $('start').onclick = () => { S.title = $('pname').value.trim(); process(); };
+  draw();
+
+  async function process() {
+    QL.shell('new', crumbs, QL.stepper(2) + '<h1>Processing your quotes</h1><p class="lead" role="status" id="ps">Uploading and reading each PDF…</p><div class="card"><ul class="files" id="pl">' +
+      S.files.map((f, i) => '<li><span class="pdfb">PDF</span><div><strong>' + esc(f.name) + '</strong><div class="prog"><i id="b' + i + '" style="width:0"></i></div></div><span class="note" id="s' + i + '">Waiting</span></li>').join('') + '</ul></div><div id="pa"></div>');
+    const set = (i, t, w) => { $('s' + i).textContent = t; $('b' + i).style.width = w; }; let at = 0;
+    try {
+      const c = await QL.api.createComparison(S.title), quotes = [];
+      for (let i = 0; i < S.files.length; i++) {
+        at = i; set(i, 'Uploading…', '35%'); const up = await QL.api.uploadQuote(c.id, S.files[i], i);
+        set(i, 'Reading the PDF…', '70%'); quotes.push(await QL.api.extractQuote(up.quoteId)); set(i, 'Done', '100%');
+      }
+      S.draft = { comparisonId: c.id, title: S.title, quotes }; QL.goTo('review');
+    } catch (e) {
+      set(at, 'Failed', '100%'); $('s' + at).setAttribute('role', 'alert'); $('ps').textContent = S.files[at].name + ': ' + e.message;
+      $('pa').innerHTML = '<button class="btn" id="back" type="button">Back to uploads</button>'; $('back').onclick = () => QL.views.new();
+    }
+  }
+};
+  </script>
+  <script>
+/* Edit dialog shared by the review screen and the quote detail page. */
+QL.editQuote = function (q, onSave) {
+  const esc = QL.esc, d = document.createElement('dialog');
+  d.className = 'dlg'; d.setAttribute('aria-labelledby', 'dt');
+  const txt = (k, l, type, extra) => '<div class="field"><label for="e-' + k + '">' + l + '</label><input id="e-' + k + '" name="' + k + '" type="' + (type || 'text') + '" value="' + esc(q[k] == null ? '' : q[k]) + '" ' + (extra || '') + '></div>';
+  const low = k => q.confidence && q.confidence[k] < QL.LOW ? '<p class="hint" style="color:var(--warn)">Low confidence. Check this against the PDF.</p>' : '';
+  const svc = k => { const v = q[k] || { status: 'not_specified' };
+    return '<fieldset><legend>' + QL.SVC[k] + '</legend><div class="two"><div class="field"><label for="e-' + k + '-s">Status</label><select id="e-' + k + '-s" name="' + k + '-s">' +
+      [['included', 'Included in total'], ['extra', 'Extra charge'], ['not_specified', 'Not specified']].map(o => '<option value="' + o[0] + '"' + (v.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') +
+      '</select></div><div class="field"><label for="e-' + k + '-a">Amount ($)</label><input id="e-' + k + '-a" name="' + k + '-a" type="number" min="0" step="0.01" value="' + esc(v.amount == null ? '' : v.amount) + '"></div></div>' +
+      (k === 'backsplash' ? '<div class="field"><label for="e-bsn">Size or note</label><input id="e-bsn" name="bsn" value="' + esc(v.note || '') + '" placeholder="e.g. 4 in."></div>' : '') + '</fieldset>'; };
+  d.innerHTML = '<form novalidate><h2 id="dt" style="font-size:1.25rem;margin-bottom:16px">Edit details: ' + esc(q.contractor) + '</h2>' + txt('contractor', 'Contractor') +
+    '<div class="two">' + txt('materialType', 'Material type') + txt('materialColor', 'Material / color') + '</div>' +
+    '<div class="two"><div>' + txt('totalPrice', 'Total price ($)', 'number', 'min="0" step="0.01"') + low('totalPrice') + '</div><div>' + txt('squareFootage', 'Square footage', 'number', 'min="0" step="0.1"') + low('squareFootage') + '</div></div>' +
+    '<div class="two">' + txt('fabrication', 'Fabrication ($)', 'number', 'min="0" step="0.01"') + txt('edgeProfile', 'Edge profile') + '</div>' +
+    Object.keys(QL.SVC).map(svc).join('') + txt('quoteDate', 'Quote date') + txt('otherItems', 'Other line items') +
+    '<div class="field"><label for="e-notes">Notes / Exclusions</label><textarea id="e-notes" name="notes">' + esc(q.notes || '') + '</textarea></div>' +
+    '<p class="err" id="derr" role="alert"></p><div class="actions" style="justify-content:flex-end"><button class="btn ghost" type="button" id="dc">Cancel</button><button class="btn" type="submit">Save changes</button></div></form>';
+  document.body.appendChild(d);
+  const f = d.querySelector('form'), g = n => f.elements[n].value, num = n => g(n) === '' ? 0 : parseFloat(g(n));
+  d.addEventListener('close', () => d.remove());
+  d.querySelector('#dc').onclick = () => d.close();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const total = parseFloat(g('totalPrice')), sq = parseFloat(g('squareFootage')), err = d.querySelector('#derr');
+    if (!g('contractor').trim() || !(total > 0) || !(sq > 0)) { err.textContent = 'Enter a contractor name, a total price, and a square footage above zero.'; return; }
+    const out = Object.assign({}, q, { contractor: g('contractor').trim(), materialType: g('materialType').trim(), materialColor: g('materialColor').trim(), totalPrice: total, squareFootage: sq,
+      fabrication: num('fabrication'), edgeProfile: g('edgeProfile').trim(), quoteDate: g('quoteDate').trim(), otherItems: g('otherItems').trim(), notes: g('notes').trim() });
+    Object.keys(QL.SVC).forEach(k => { const v = { status: g(k + '-s') }; if (g(k + '-a') !== '') v.amount = num(k + '-a'); if (k === 'backsplash' && g('bsn').trim()) v.note = g('bsn').trim(); out[k] = v; });
+    try { await onSave(out); d.close(); } catch (x) { err.textContent = x.message; }
+  };
+  d.showModal(); f.elements.contractor.focus();
+};
+  </script>
+  <script>
+QL.views.review = function () {
+  const { $, esc, state: S } = QL, crumbs = [['My Comparisons', '#/comparisons'], [S.draft ? S.draft.title : 'Review']];
+  if (!S.draft || !S.draft.quotes.length) return QL.goTo('new');
+  const quotes = S.draft.quotes, mock = QL.config.USE_MOCK;
+  const ROWS = [['quoteDate', 'Quote date'], ['materialType', 'Material type'], ['materialColor', 'Material / color'], ['totalPrice', 'Total price'], ['squareFootage', 'Square footage'], ['ppsf', 'Price per sq ft'],
+    ['fabrication', 'Fabrication'], ['installation', 'Installation'], ['edgeProfile', 'Edge profile'], ['sinkCutout', 'Sink cutout'], ['backsplash', 'Backsplash'], ['tearOut', 'Tear-out / removal'], ['otherItems', 'Other line items']];
+  const flag = (q, k) => q.confidence && q.confidence[k] < QL.LOW ? '<span class="chk" title="Low confidence. Check against the PDF.">Check</span>' : '';
+  const card = (q, i) => { const n = QL.counts(q);
+    return '<article class="qcard"><header><div><h2>' + esc(q.contractor) + '</h2><div class="note">' + QL.ico('file', 13) + ' ' + esc(q.fileName) + '</div><div class="badges">' +
+      (n.ns ? QL.pill('ns', n.ns + ' field' + (n.ns > 1 ? 's' : '') + ' not specified') : '') + (n.ex ? QL.pill('ex', n.ex + ' extra charge' + (n.ex > 1 ? 's' : '')) : '') + '</div></div><strong class="qtotal">' + QL.money(q.totalPrice) + '</strong></header><dl>' +
+      ROWS.map(r => '<div><dt>' + r[1] + flag(q, r[0]) + '</dt><dd>' + QL.val(q, r[0]) + '</dd></div>').join('') + '</dl><div class="notes"><span class="note">Notes / Exclusions</span><p>' + esc(q.notes || 'None listed.') + '</p></div>' +
+      '<footer><button class="btn ghost sm" type="button" data-edit="' + i + '">' + QL.ico('edit', 14) + ' Edit Details</button><button class="btn ghost sm" type="button" data-pdf="' + i + '">Compare to PDF</button></footer></article>'; };
+  const gen = '<button class="btn" type="button" data-gen>Generate comparison ' + QL.ico('arrow', 16) + '</button>';
+  QL.shell('comparisons', crumbs, QL.stepper(3) + '<div class="head"><div><div class="eyebrow">Step 3 of 4</div><h1>Review extracted details</h1><p class="lead">PDF extraction can miss or misread things. Check each quote against the original and fix anything that\'s wrong before you compare.</p></div>' + gen + '</div>' +
+    '<div class="legend">' + QL.pill('in', '✓ Included') + ' in the quoted total ' + QL.pill('ex', '+ Extra') + ' charged on top ' + QL.pill('ns', 'Not Specified') + ' not in the quote <span class="tag" style="margin:0">Calculated</span> by QuoteLens' +
+    (mock ? '<span style="margin-left:auto">Sample data · extraction simulated</span>' : '') + '</div><div class="qgrid">' + quotes.map(card).join('') + '</div>' +
+    '<p class="err" id="err" role="alert"></p><div class="bottombar"><span class="note">Everything look right? You can still edit any quote later from its detail page.</span><div class="actions"><a class="btn ghost" href="#/new">Add or replace files</a>' + gen + '</div></div>');
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => QL.editQuote(quotes[+b.dataset.edit], async u => { quotes[+b.dataset.edit] = u; QL.views.review(); }));
+  document.querySelectorAll('[data-pdf]').forEach(b => b.onclick = async () => {
+    try { const u = await QL.api.getPdfUrl(quotes[+b.dataset.pdf].id); if (u) window.open(u, '_blank', 'noopener'); else QL.toast('The PDF is not available to preview here.'); } catch (e) { QL.toast(e.message); }
+  });
+  document.querySelectorAll('[data-gen]').forEach(b => b.onclick = async () => {
+    document.querySelectorAll('[data-gen]').forEach(x => { x.disabled = true; }); $('err').textContent = '';
+    try { const c = await QL.api.confirmComparison(S.draft.comparisonId, S.draft.title, quotes); S.draft = null; S.files = []; S.title = ''; QL.goTo('compare/' + c.id); }
+    catch (e) { $('err').textContent = e.message; document.querySelectorAll('[data-gen]').forEach(x => { x.disabled = false; }); }
+  });
+};
+  </script>
+  <script>
+QL.views.compare = async function (id) {
+  const { $, esc } = QL, tok = QL.tok, crumbs = [['My Comparisons', '#/comparisons'], ['Comparison']];
+  QL.shell('comparisons', crumbs, '<h1>Comparison results</h1><p class="lead" role="status">Loading…</p>');
+  let c, all;
+  try { [c, all] = await Promise.all([QL.api.getComparison(id), QL.api.listComparisons()]); }
+  catch (e) { if (tok !== QL.tok) return; QL.shell('comparisons', crumbs, QL.errorBlock('Comparison results', e.message)); $('retry').onclick = () => QL.views.compare(id); return; }
+  if (tok !== QL.tok) return;
+  const a = QL.analyze(c), qs = c.quotes;
+  const ROWS = [['materialType', 'Material'], ['materialColor', 'Color'], ['totalPrice', 'Total price'], ['squareFootage', 'Square footage'], ['ppsf', 'Price per sq ft'], ['fabrication', 'Fabrication'], ['installation', 'Installation'],
+    ['sinkCutout', 'Sink cutout'], ['backsplash', 'Backsplash'], ['edgeProfile', 'Edge profile'], ['tearOut', 'Tear-out / removal'], ['otherItems', 'Other charges'], ['notes', 'Notes']];
+  const cell = (q, k) => (k === 'ppsf' ? esc(QL.plain(q, k)) : QL.val(q, k)) + (k === 'totalPrice' && q === a.lowest && qs.length > 1 ? '<span class="tag lo">Lowest stated</span>' : '');
+  const rows = ROWS.map(r => '<tr class="' + (new Set(qs.map(q => QL.plain(q, r[0]))).size > 1 ? 'd' : '') + '"><th scope="row">' + r[1] + (r[0] === 'ppsf' ? '<span class="tag">Calculated</span>' : '') + '</th>' + qs.map(q => '<td>' + cell(q, r[0]) + '</td>').join('') + '</tr>').join('');
+  const done = c.status === 'completed';
+  QL.shell('comparisons', [['My Comparisons', '#/comparisons'], [c.title]],
+    '<div class="tabs" role="navigation" aria-label="Projects">' + all.map(x => '<a href="#/compare/' + x.id + '"' + (x.id === c.id ? ' aria-current="page"' : '') + '>' + esc(x.title) + '</a>').join('') + '</div>' +
+    '<div class="head"><div><div class="eyebrow">Comparison results</div><h1>' + esc(c.title) + '</h1><p class="note">' + qs.length + ' quotes · created ' + QL.date(c.createdAt) + ' · ' + QL.statusPill(c.status) + '</p></div>' +
+    '<div class="actions"><a class="btn ghost" href="#/quote/' + c.id + '/' + qs[0].id + '">' + QL.ico('edit', 14) + ' Edit extracted details</a><button class="btn ghost" id="done" type="button">' + (done ? 'Reopen' : 'Mark as completed') + '</button><button class="btn ghost" id="print" type="button">Print or save as PDF</button></div></div>' +
+    '<div class="stats4"><div class="card"><div class="cardhead"><span class="note">Lowest Quoted Price</span><span class="tag" style="margin:0">From estimates</span></div><div class="stat"><div class="big">' + QL.money(a.lowest.totalPrice) + '</div></div><p class="note" style="margin:0">' + esc(a.lowest.contractor) + ', stated total</p></div>' +
+    '<div class="card"><div class="cardhead"><span class="note">Price Difference</span><span class="tag" style="margin:0">Calculated</span></div><div class="stat"><div class="big">' + QL.money(a.diff) + '</div></div><p class="note" style="margin:0">Between ' + esc(a.highest.contractor) + ' (' + QL.money(a.highest.totalPrice) + ') and ' + esc(a.lowest.contractor) + ' (' + QL.money(a.lowest.totalPrice) + ')</p></div>' +
+    '<div class="card"><div class="cardhead"><span class="note">Total with listed extras</span><span class="tag" style="margin:0">Calculated</span></div>' + a.withExtras.map(w => '<div style="display:flex;justify-content:space-between;font-size:.88rem;padding:2px 0"><span>' + esc(w.q.contractor) + '</span><strong>' + QL.money(w.total) + (w.extra ? ' <span class="note">(incl. +' + QL.money(w.extra) + ')</span>' : '') + '</strong></div>').join('') +
+    '<p class="note" style="margin:8px 0 0">Adds only the extra charges each quote lists. Doesn\'t adjust for different square footage or items marked Not Specified.</p></div></div>' +
+    '<div class="two-col"><section class="card"><h2 style="margin-bottom:10px">Important Differences</h2><ul class="diffs">' + (a.diffs.length ? a.diffs.map(d => '<li class="' + d.kind + '"><b aria-hidden="true">' + d.mark + '</b><span>' + esc(d.text) + '</span></li>').join('') : '<li>These quotes line up closely.</li>') + '</ul></section>' +
+    '<section class="card"><div class="cardhead"><h2>Comparison Notes</h2><span class="tag" style="margin:0">Interpretation</span></div><p>' + esc(a.notes) + '</p></section></div>' +
+    '<section class="card"><div class="cardhead"><h2>Side-by-side</h2><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="note">' + QL.pill('in', '✓ Included') + ' ' + QL.pill('ex', '+ Extra charge') + ' ' + QL.pill('ns', 'Not Specified') + '</span>' +
+    '<label class="switch"><input type="checkbox" id="hl"> Highlight differences</label></div></div><div class="tbl"><table class="sbs" id="sbs"><thead><tr><th scope="col"><span class="sr">Item</span></th>' +
+    qs.map(q => '<th scope="col">' + QL.swatch(q) + esc(q.contractor) + '<br><a href="#/quote/' + c.id + '/' + q.id + '" style="font-weight:500;font-size:.8rem">View Quote Details ›</a></th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div></section>');
+  $('hl').onchange = e => $('sbs').classList.toggle('hl', e.target.checked);
+  $('print').onclick = () => window.print();
+  $('done').onclick = async () => { try { await QL.api.setStatus(c.id, done ? 'active' : 'completed'); QL.toast(done ? 'Comparison reopened.' : 'Marked as completed.'); QL.views.compare(id); } catch (e) { QL.toast(e.message); } };
+};
+  </script>
+  <script>
+QL.views.quote = async function (cid, qid) {
+  const { $, esc } = QL, tok = QL.tok;
+  QL.shell('comparisons', [['My Comparisons', '#/comparisons'], ['Quote details']], '<h1>Quote details</h1><p class="lead" role="status">Loading…</p>');
+  let c, url = null;
+  try { c = await QL.api.getComparison(cid); } catch (e) { if (tok !== QL.tok) return; QL.shell('comparisons', [['My Comparisons', '#/comparisons'], ['Quote details']], QL.errorBlock('Quote details', e.message)); $('retry').onclick = () => QL.views.quote(cid, qid); return; }
+  const q = c.quotes.find(x => x.id === qid); if (!q) return QL.goTo('compare/' + cid);
+  try { url = await QL.api.getPdfUrl(q.id); } catch (e) { url = null; }
+  if (tok !== QL.tok) return;
+  let view = 'data';
+  const dash = v => v ? esc(v) : '—', ct = q.contact || {}, keys = Object.keys(QL.SVC);
+  const inc = ['Fabrication' + (q.fabrication ? ': ' + QL.money(q.fabrication) : '')].filter(() => q.fabrication).concat(keys.filter(k => q[k] && q[k].status === 'included').map(k => QL.SVC[k])).concat(q.edgeProfile ? ['Edge profile: ' + q.edgeProfile] : []);
+  const ext = keys.filter(k => q[k] && q[k].status === 'extra').map(k => QL.SVC[k] + (q[k].amount ? ': +' + QL.money(q[k].amount) : '')), ns = keys.filter(k => !q[k] || q[k].status === 'not_specified').map(k => QL.SVC[k]);
+  const ul = a => a.length ? '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="note">None listed</p>';
+  const dataHtml = () => '<div class="card"><div class="kv"><div><small>Contact</small>' + dash(ct.name) + '</div><div><small>Phone</small>' + dash(ct.phone) + '</div><div><small>Email</small>' + dash(ct.email) +
+    '</div><div><small>Square footage</small>' + q.squareFootage + ' sq ft · ' + esc(QL.money(QL.ppsf(q))) + ' / sq ft <span class="tag" style="margin:0">Calc</span></div></div></div>' +
+    '<div class="card"><h2 style="margin-bottom:10px">Pricing breakdown</h2><div class="rows">' + ((q.lineItems || []).filter(i => !i.extra).map(i => '<div><span>' + esc(i.description) + '</span><strong>' + (i.amount == null ? 'Included' : QL.money(i.amount)) + '</strong></div>').join('') || '<div><span class="note">No line items were extracted.</span></div>') +
+    '<div class="tot"><span>Stated total</span><span>' + QL.money(q.totalPrice) + '</span></div></div></div>' +
+    '<div class="three"><div class="card"><h3 style="color:var(--in)">✓ Included</h3>' + ul(inc) + '</div><div class="card"><h3 style="color:var(--ex)">+ Excluded / extra</h3>' + ul(ext) + '</div><div class="card"><h3 style="color:var(--ns)">? Not Specified</h3>' + ul(ns) + '</div></div>' +
+    '<div class="card"><div class="cardhead"><h2>Extracted fields</h2><button class="btn ghost sm" id="edit" type="button">' + QL.ico('edit', 14) + ' Edit Details</button></div><div class="fields">' +
+    [['materialType', 'Material type'], ['materialColor', 'Material / color'], ['fabrication', 'Fabrication'], ['installation', 'Installation'], ['sinkCutout', 'Sink cutout'], ['backsplash', 'Backsplash'], ['edgeProfile', 'Edge profile'], ['tearOut', 'Tear-out / removal']]
+      .map(r => '<div><span>' + r[1] + '</span><span>' + QL.val(q, r[0]) + '</span></div>').join('') + '</div><p class="note" style="margin:14px 0 0"><strong>Notes / Exclusions</strong><br>' + esc(q.notes || 'None listed.') + '</p></div>';
+  const pdfHtml = () => url ? '<iframe class="pdfbox" src="' + esc(url) + '" title="Original PDF for ' + esc(q.contractor) + '"></iframe>' : '<div class="card empty"><p class="lead" style="margin:0 auto">The original PDF is not stored in the prototype. With Blob Storage connected, it appears here.</p></div>';
+  function draw() {
+    QL.shell('comparisons', [['My Comparisons', '#/comparisons'], [c.title, '#/compare/' + cid], [q.contractor]],
+      '<p><a href="#/compare/' + cid + '">‹ Back to comparison</a></p><div class="head"><div style="display:flex;gap:14px;align-items:center"><span class="sw" style="width:44px;height:44px;border-radius:10px;margin:0;background:' + QL.swatch(q).match(/background:([^"]+)"/)[1] + '"></span><div><h1>' + esc(q.contractor) +
+      '</h1><p class="note" style="margin:0">' + esc(q.materialType) + ', ' + esc(q.materialColor) + (q.quoteNumber ? ' · Quote ' + esc(q.quoteNumber) : '') + (q.quoteDate ? ' · ' + esc(q.quoteDate) : '') + '</p></div></div>' +
+      '<div class="ta-r"><div class="note">Stated total</div><div style="font-size:1.8rem;font-weight:700">' + QL.money(q.totalPrice) + '</div></div></div>' +
+      '<div class="head"><div class="tabs" style="margin:0">' + c.quotes.map(x => '<a href="#/quote/' + cid + '/' + x.id + '"' + (x.id === qid ? ' aria-current="page"' : '') + '>' + esc(x.contractor) + '</a>').join('') + '</div>' +
+      '<div class="seg" role="group" aria-label="View">' + [['data', 'Extracted data'], ['pdf', 'Original PDF'], ['both', 'Side by side']].map(v => '<button type="button" data-v="' + v[0] + '" aria-pressed="' + (view === v[0]) + '">' + v[1] + '</button>').join('') + '</div></div>' +
+      (view === 'data' ? dataHtml() : view === 'pdf' ? pdfHtml() : '<div class="split2"><div>' + dataHtml() + '</div><div>' + pdfHtml() + '</div></div>'));
+    document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; draw(); });
+    if ($('edit')) $('edit').onclick = () => QL.editQuote(q, async u => { c = await QL.api.updateQuote(cid, u); Object.assign(q, c.quotes.find(x => x.id === qid)); draw(); QL.toast('Details saved.'); });
+  }
+  draw();
+};
+  </script>
+  <script>
+(function () {
+  const QL = window.QL, PUBLIC = { home: 1, signin: 1 };
+  function route() {
+    QL.tok++;
+    const p = location.hash.split('/'), name = p[1] || '';
+    if (!QL.auth.user() && !PUBLIC[name]) return QL.goTo('home');
+    (QL.views[name] || (QL.auth.user() ? QL.views.dashboard : QL.views.home))(p[2], p[3]);
+  }
+  window.addEventListener('hashchange', route);
+  QL.auth.init().then(route).catch(e => QL.render('<main style="padding:40px"><h1>Sign-in problem</h1><p role="alert">' + QL.esc(e.message) + '</p></main>'));
+})();
   </script>
 </body>
 </html>

@@ -88,13 +88,27 @@ export function Legend() {
   );
 }
 
+export function FailedExtractionNotice({ quotes }) {
+  const unread = quotes.filter((q) => q.extractionSource === 'failed' && q.status !== 'confirmed');
+  if (!unread.length) return null;
+  return (
+    <div className="notice notice-error" role="alert">
+      <Icon name="alert" />
+      <p>
+        <strong>QuoteLens could not read {unread.map((q) => q.fileName).join(', ')}.</strong> Use Edit details to enter
+        the contractor, total and anything else from your PDF, then save.
+      </p>
+    </div>
+  );
+}
+
 export function MockExtractionNotice() {
   return (
     <div className="notice notice-info">
       <Icon name="info" />
       <p>
         <strong>Extraction is simulated for now.</strong> The API does not read the PDF text yet, so each quote
-        is filled in with one of three sample quotes until Azure Document Intelligence is connected.
+        is filled in with one of three sample quotes until real extraction is turned on.
         Check every field against your PDF and correct it before you compare.
       </p>
     </div>

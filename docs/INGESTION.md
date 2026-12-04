@@ -4,7 +4,7 @@ The React/Vite frontend uses demo data by default and can target the Python Azur
 The API stores original PDFs in the private `quote-files` container and stores user-scoped
 comparison and quote records in Cosmos DB. It saves an editable draft as `details_ready` and
 only includes confirmed quotes in comparison results. The HTTP upload flow uses Azure when
-Content Understanding mode is enabled and otherwise defaults to the mock. The files `process_quote.py` and `data_ingestion_demo.py` are absent
+Content Understanding mode is enabled. The default auto mode uses the existing Azure OpenAI settings when present and otherwise uses mock data. The files `process_quote.py` and `data_ingestion_demo.py` are absent
 from this checkout. The Azure topology is documented in [the team handoff](HANDOFF.md).
 The root Bicep file describes older infrastructure.
 
@@ -127,7 +127,7 @@ as application settings on the existing Function App when deploying:
 
 | Setting | Value |
 |---|---|
-| `QUOTELENS_EXTRACTION_MODE` | `content_understanding` to enable live extraction; defaults to `mock` |
+| `QUOTELENS_EXTRACTION_MODE` | `content_understanding` to enable live extraction; defaults to `auto` |
 | `QUOTELENS_CU_ENDPOINT` | Existing AI Services resource endpoint verified during discovery |
 | `QUOTELENS_CU_ANALYZER_ID` | Existing saved QuoteLens analyzer ID |
 | `QUOTELENS_CU_KEY` | Optional local credential. Prefer the Function App's existing managed identity for Azure |
