@@ -274,6 +274,29 @@ Edited for clarity and grammar; the meaning is unchanged.
 
 API and web app tests and the web build were run. Hugo is responsible for this work as submitted.
 
+## Hugo Maciel Fraga: December 4, 2026 (testing the merged application)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- Ran the API and web app tests, scored model extraction on the 5 repository samples and 13 private
+  quotes, and walked through upload to comparison locally and on the live site
+- Results: repository samples 5/5 for contractor, total and square footage; private quotes 11/13
+  totals and 12/13 areas
+- Added this entry and the matching status note
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Test the application with the files we have and make sure things work."
+2. "Push and merge what is needed. Kristi is working on the authorization part for sign-in."
+
+### Checks and responsibility
+
+Hugo is responsible for this work as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.

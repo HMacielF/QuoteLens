@@ -17,6 +17,10 @@ day. Update this file when the status changes, and keep the date current.
 | Frontend deploy pipeline | `main_quotelensapp.yml` run for `4eabd3c` succeeded and served the new build |
 | Comparison rules: lowest stated price, lowest with known extras, $/sq ft, effective $/sq ft, extra, excluded and missing flags | `comparison.py` plus tests, including the real vanity quotes |
 
+**Tested 2026-12-04 (local app, merged `main`):** 47 API and 9 web tests pass; model extraction
+matched 5/5 repository samples on contractor, total and square footage; upload to comparison worked
+locally and in the live site's demo mode. Sign-in (#7) is being worked on by Kristi.
+
 ## Partly done
 
 | Area | State | Issue |
