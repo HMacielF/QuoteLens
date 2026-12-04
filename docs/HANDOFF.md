@@ -10,8 +10,7 @@ A practical guide for a teammate, or their AI assistant, picking up work. Read
 3. Find your work: `gh issue list --assignee @me` (or the GitHub Project board).
 4. Run both test suites so you know your machine works:
    `cd api && pytest`, then `cd frontend && npm ci && npm test`.
-5. Open the app in demo mode: `cd frontend && npm run dev`, go to http://localhost:5173 and
-   choose "Continue as Demo User".
+5. Open the app against a local API (see `frontend/README.md`).
 
 ## 2. How a comparison flows
 

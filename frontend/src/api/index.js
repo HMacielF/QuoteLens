@@ -11,10 +11,10 @@ const cache = new Map();
 
 // One interface, two backends: the session decides which one a page talks to.
 export function apiFor(session) {
-  const id = `${session.mode}:${session.userId}:${session.passcode || ''}`;
+  const id = `${session.mode}:${session.userId}`;
   if (!cache.has(id)) {
     cache.set(id, session.mode === 'live'
-      ? createLiveApi({ base: API_BASE, devUser: session.devUser, passcode: session.passcode, getToken: session.provider === 'firebase' ? idToken : undefined })
+      ? createLiveApi({ base: API_BASE, devUser: session.devUser, getToken: session.provider === 'firebase' ? idToken : undefined })
       : createDemoApi({ userId: session.userId }));
   }
   return cache.get(id);

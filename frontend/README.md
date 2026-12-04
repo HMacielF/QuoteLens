@@ -18,11 +18,9 @@ npm run build    # writes dist/, which .github/workflows/main_quotelensapp.yml d
 
 Every page talks to `src/api/`, which has the same calls as the API in `api/function_app.py`.
 
-- **Demo (default).** "Continue as Demo User" on the sign-in page. The calls run in the browser
-  and save to `localStorage`. `src/api/demo.js` and `src/api/comparison.js` port the rules in
-  `api/quotelens/service.py` and `comparison.py` (2 to 5 quotes, PDF only, 20 MB cap, the same
-  flags and summary). Extraction uses the same three sample quotes as `extraction.py`. The
-  uploaded PDF is kept only for the open tab. If you change a rule in the API, change it here too.
+- **Sign-in.** With `VITE_API_BASE` and the `VITE_FIREBASE_*` values, the sign-in page offers email
+  and password through Firebase. `src/api/demo.js` and `comparison.js` still port the API rules and
+  are covered by `npm test`, but the page no longer offers a demo account.
 - **Live.** Set `VITE_API_BASE` (the Function App address ending in `/api`) when you build or run
   the dev server. Requests go to the real endpoints with `credentials: 'include'`.
   For a local Functions host started with `ALLOW_DEV_USER=true`, also set `VITE_DEV_USER`; the

@@ -339,6 +339,25 @@ Edited for clarity and grammar; the meaning is unchanged.
 
 API and web app tests and the web build were run. Hugo is responsible for this work as submitted.
 
+## Hugo Maciel Fraga: December 4, 2026 (removing the demo account and passcode)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- Removed the temporary passcode (API, web app, tests) and the "Continue as Demo User" option, and
+  updated the sign-in wording and docs
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Remove the class demo passcode box and the 'Continue as Demo User' option."
+
+### Checks and responsibility
+
+API and web app tests and the web build were run. Hugo is responsible for this work as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.
