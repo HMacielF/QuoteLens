@@ -423,6 +423,30 @@ Edited for clarity and grammar; the meaning is unchanged.
 API tests (55) and web app tests (10) and the web build were run. The deploy workflow was not
 changed. Hugo is responsible for this work as submitted.
 
+## Hugo Maciel Fraga: December 9, 2026 (pull request checks)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- `.github/workflows/checks.yml`, which runs the API tests, the web app tests and the build on
+  every pull request to `main`, and the matching updates to the README, AGENTS.md and project status
+- Deleted four failed November deployments and the unused `dev` environment from the GitHub
+  repository, left over from a workflow removed on Nov 14
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Why is this shown as not working?" (the Deployments panel on GitHub), then "Sure" to deleting them
+2. "Do we have CI/CD for this?"
+3. "Please add that" (the pull request checks)
+
+### Checks and responsibility
+
+The new workflow ran on its own pull request. The deploy workflow was not changed. Hugo is
+responsible for this work as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.

@@ -38,7 +38,8 @@ the live site is still unverified.
 
 - Website calling the deployed API: needs `VITE_API_BASE` in the build, API CORS for the site
   origin with credentials, and sign-in (#25, #7).
-- CI for the API. Nothing runs `pytest` on pull requests, and the API is deployed by hand
+- API deploy. Since 2026-12-09 `.github/workflows/checks.yml` runs `pytest` and the web app
+  tests and build on every pull request to `main`, but the API is still deployed by hand
   with `az functionapp deployment source config-zip --build-remote true` from a script outside
   the repo (#13).
 - `infra/main.bicep` matching what runs (#11). Today it only declares a storage account in `eastus`,

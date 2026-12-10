@@ -82,6 +82,7 @@ subscription.
 | `frontend/src/pages/` | The 11 screens from the prototype |
 | `samples/vanity-2025/` | Four real, redacted quotes for testing extraction |
 | `.github/workflows/main_quotelensapp.yml` | Builds `frontend/` and deploys it on pushes to `main` |
+| `.github/workflows/checks.yml` | Runs `pytest`, the web app tests and the build on every pull request to `main`. Deploys nothing |
 | `infra/main.bicep` | **Stale.** Does not match what is deployed (issue #11) |
 | `samples/redacted/`, `samples/synthetic/`, `samples/expected.json` | More redacted quotes by job, made-up quotes, and expected values for `api/scripts/score_extraction.py` |
 

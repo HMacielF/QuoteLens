@@ -27,7 +27,7 @@ Prototype scope: countertop installation estimates (INST347 Cloud Computing team
 | `samples/` | Redacted and synthetic sample quotes, plus expected extraction values |
 | `infra/main.bicep` | Infrastructure as code. **Stale** until issue #11 is done |
 | `docs/` | Handoff, project status, decisions and the ingestion guide |
-| `.github/workflows/` | Builds and deploys `frontend/` on pushes to `main` |
+| `.github/workflows/` | `checks.yml` tests every pull request; `main_quotelensapp.yml` deploys `frontend/` on pushes to `main` |
 
 ## Architecture
 | Layer | Azure service |
@@ -68,6 +68,7 @@ npm test
 See [AGENTS.md](AGENTS.md) for running the web app against a local API.
 
 ## Deployment
+Every pull request to `main` runs the API tests, the web app tests and the build (`checks.yml`).
 Merges to `main` that change `frontend/` deploy the website through GitHub Actions. The API
 is deployed separately.
 
