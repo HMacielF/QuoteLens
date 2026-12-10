@@ -119,7 +119,7 @@ tenant was blocked. The website sends the Firebase ID token and the API verifies
 
 ## D17. Azure region is Central US
 - **Why:** The Azure for Students subscription policy denies most regions, including `eastus`.
-- **Source:** resource locations, issue #11 (`main.bicep` still defaults to `eastus`).
+- **Source:** resource locations, issue #11 (`infra/main.bicep` still defaults to `eastus`).
 
 ## D18. Team process: one owner per issue, pull requests to `main`
 - **Why:** The team's final proposal names a GitHub Projects board, issues, pull request

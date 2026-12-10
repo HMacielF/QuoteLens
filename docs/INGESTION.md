@@ -6,7 +6,7 @@ comparison and quote records in Cosmos DB. It saves an editable draft as `detail
 only includes confirmed quotes in comparison results. The HTTP upload flow uses Azure when
 Content Understanding mode is enabled. The default auto mode uses the existing Azure OpenAI settings when present and otherwise uses mock data. The files `process_quote.py` and `data_ingestion_demo.py` are absent
 from this checkout. The Azure topology is documented in [the team handoff](HANDOFF.md).
-The root Bicep file describes older infrastructure.
+`infra/main.bicep` describes older infrastructure.
 
 ## Which Azure service to use
 

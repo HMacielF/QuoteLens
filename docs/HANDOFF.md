@@ -40,7 +40,7 @@ In the web app, every page calls `apiFor(session)` from `frontend/src/api/index.
 | A new field on a quote | `ExtractedQuote` in `models.py` | `frontend/src/components/QuoteForm.jsx`, `samples.js`, and the Review and Detail pages |
 | A screen | `frontend/src/pages/*.jsx` | Route and title in `frontend/src/App.jsx` |
 | Website hosting or CORS (#25) | Azure settings plus `VITE_API_BASE` in the workflow build step | API CORS must list the site origin with credentials allowed |
-| Infrastructure as code (#11) | `main.bicep` | Match the resources in [AGENTS.md](../AGENTS.md) and use Central US |
+| Infrastructure as code (#11) | `infra/main.bicep` | Match the resources in [AGENTS.md](../AGENTS.md) and use Central US |
 
 ## 4. Working safely
 
@@ -83,4 +83,3 @@ imports it. Other tools may need the files opened or pasted.
 - Sign-in: personal Azure account for the External ID tenant, or the trial (#7)?
 - Extraction: prebuilt-invoice plus a text parser for square footage, or another model (#14)?
 - Will the demo use demo mode if live sign-in is not ready by Nov 29?
-- Keep or delete the legacy Team Counter files at the repository root?

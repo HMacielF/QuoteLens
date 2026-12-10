@@ -41,7 +41,7 @@ the live site is still unverified.
 - CI for the API. Nothing runs `pytest` on pull requests, and the API is deployed by hand
   with `az functionapp deployment source config-zip --build-remote true` from a script outside
   the repo (#13).
-- `main.bicep` matching what runs (#11). Today it only declares a storage account in `eastus`,
+- `infra/main.bicep` matching what runs (#11). Today it only declares a storage account in `eastus`,
   which the subscription policy does not allow.
 - Branch protection on `main` (#27). Teammates have pushed straight to `main`.
 - Monitoring and cost alerts beyond the budget alert (#26).
@@ -59,8 +59,9 @@ the live site is still unverified.
 - Demo mode keeps uploaded PDFs only for the open tab. Data is in `localStorage`.
 - The site is served by `pm2 --spa`, so every unknown path returns 200 with `index.html`.
   Check page content, not the status code.
-- The workflow also triggers on changes to root `index.html`, `css/`, `js/`, `assets/`, but it
-  deploys only `frontend/dist` while `frontend/package.json` exists.
+- The workflow also triggers on changes to root `index.html`, `css/`, `js/`, `assets/`. Those
+  no longer exist (removed 2026-12-09); it deploys only `frontend/dist`. The leftover paths are
+  harmless, and the workflow is left as is because changes to it need the team.
 
 ## Out-of-date documents
 
