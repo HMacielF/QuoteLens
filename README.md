@@ -1,17 +1,16 @@
 # QuoteLens
 
-![Deploy](https://github.com/HMacielF/QuoteLens/actions/workflows/<workflow-file>.yml/badge.svg)
+![Deploy](https://github.com/HMacielF/QuoteLens/actions/workflows/main_quotelensapp.yml/badge.svg)
 
-QuoteLens is a cloud web app that helps homeowners compare contractor
-estimates side by side. Users upload two or more PDF quotes, the app
-extracts prices, square footage and line items with Azure AI Document
-Intelligence, lets the user review and correct them, then shows total
-price, effective cost per sq ft, measurement differences, and whether
-each service is included, excluded or not specified.
+QuoteLens is a cloud web app that helps homeowners compare countertop contractor estimates
+side by side. Users upload 2 to 5 PDF quotes. The app extracts the contractor, price, square
+footage and services, the user reviews and confirms each quote, and the app shows the total
+price, price per sq ft, and whether each service is included, extra, excluded or not
+mentioned. The comparison uses fixed rules, not AI.
 
-Prototype scope: countertop installation estimates.
+Prototype scope: countertop installation estimates (INST347 Cloud Computing team project).
 
-**Live site:** [URL]
+**Live site:** https://quotelensapp-dubedsh9d3dafzcg.centralus-01.azurewebsites.net
 
 ## Team
 - Hugo Maciel Fraga: team lead, countertop industry review
@@ -19,34 +18,61 @@ Prototype scope: countertop installation estimates.
 - Adela Wallis: data ingestion with Document Intelligence
 - Crislen Flores: frontend
 
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `frontend/` | React web app (Vite). Deployed to the `quotelensapp` Web App |
+| `api/` | Python Azure Functions API, tests and scripts. Deployed to `quotelens-api-hmf` |
+| `samples/` | Redacted and synthetic sample quotes, plus expected extraction values |
+| `infra/main.bicep` | Infrastructure as code. **Stale** until issue #11 is done |
+| `docs/` | Handoff, project status, decisions and the ingestion guide |
+| `.github/workflows/` | Builds and deploys `frontend/` on pushes to `main` |
+
 ## Architecture
 | Layer | Azure service |
 |---|---|
-| Compute | Azure Functions (API) |
-| Database | Cosmos DB (users, quotes, comparisons) |
+| Compute | Azure Functions (Python 3.12) |
+| Database | Cosmos DB (users, comparisons, quotes) |
 | Object storage | Blob Storage (original PDFs, owner-only access) |
-| UI | Static web frontend (HTML/CSS/JS) |
-| AI / extra service | Azure AI model deployment (gpt-5.4-mini) that reads the PDF |
-| Auth | Microsoft Entra External ID (in progress) |
-| Automation | GitHub Actions (deploy), Bicep (`main.bicep`) |
+| UI | React app on App Service (Linux, Node 22) |
+| AI | Azure AI model deployment and Document Intelligence that read the PDF |
+| Sign-in | Email and password through Firebase Authentication |
+| Automation | GitHub Actions (deploy), Bicep (`infra/main.bicep`) |
 
-Flow: upload PDF → Function saves to Blob → Document Intelligence extracts
-fields → user reviews/corrects → confirmed data saved to Cosmos DB →
-comparison page.
+Flow: upload PDF → Function saves it to Blob Storage → AI extracts the fields → user
+reviews and corrects them → confirmed data is saved to Cosmos DB → comparison page.
 
 ## Setup
-1. Clone the repo.
-2. Frontend: `python -m http.server 5173` and open http://localhost:5173
-3. API: `cd api && npm install`, copy `local.settings.example.json` to
-   `local.settings.json`, fill in your own keys, then `func start`.
-4. Infrastructure: `az deployment group create -g <rg> -f main.bicep`
+
+API (Python 3.12 and Azure Functions Core Tools 4):
+
+```bash
+cd api
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp local.settings.example.json local.settings.json   # never commit this file
+pytest
+func start                                           # http://localhost:7071/api
+```
+
+Web app (Node 22):
+
+```bash
+cd frontend
+npm ci
+npm run dev       # http://localhost:5173, demo mode
+npm test
+```
+
+See [AGENTS.md](AGENTS.md) for running the web app against a local API.
 
 ## Deployment
-Merges to `main` deploy automatically through GitHub Actions.
+Merges to `main` that change `frontend/` deploy the website through GitHub Actions. The API
+is deployed separately.
 
 ## AI usage
 See [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
 
 ## Status
-Done: UI, Blob upload. In progress: Document Intelligence, Cosmos DB,
-Entra sign-in.
+See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).

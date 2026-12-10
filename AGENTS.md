@@ -82,9 +82,11 @@ subscription.
 | `frontend/src/pages/` | The 11 screens from the prototype |
 | `samples/vanity-2025/` | Four real, redacted quotes for testing extraction |
 | `.github/workflows/main_quotelensapp.yml` | Builds `frontend/` and deploys it on pushes to `main` |
-| `main.bicep` | **Stale.** Does not match what is deployed (issue #11) |
-| Root `index.html`, `server.js`, `db.js`, `getCount.js`, `addOne.js`, `version.js`, `package.json`, `host.json` | **Legacy** "Team Counter" lab code from INST347 class labs. Not part of QuoteLens. The Function App that ran it was deleted on 2026-11-20 |
-| Root `styles.css` (prototype CSS) and `style.css` (empty) | **Legacy.** Nothing loads them |
+| `infra/main.bicep` | **Stale.** Does not match what is deployed (issue #11) |
+| `samples/redacted/`, `samples/synthetic/`, `samples/expected.json` | More redacted quotes by job, made-up quotes, and expected values for `api/scripts/score_extraction.py` |
+
+The legacy INST347 "Team Counter" lab files and the single-file HTML prototype were removed
+from the repository root on 2026-12-09. They are still in Git history.
 
 ## Setup, run and test
 
@@ -113,9 +115,6 @@ VITE_API_BASE=http://localhost:7071/api VITE_DEV_USER=dev1 npm run dev
 
 For the local API from the browser, `api/local.settings.json` needs
 `"Host": { "CORS": "http://localhost:5173", "CORSCredentials": true }`.
-
-The root `README.md` setup section is out of date (it says `npm install` for the API and
-`python -m http.server` for the frontend). Use the commands above.
 
 ## Conventions
 

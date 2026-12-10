@@ -399,6 +399,30 @@ Edited for clarity and grammar; the meaning is unchanged.
 The AI checked page images and scanned the text for names and contact details. Hugo approved the
 files for publication and is responsible for this work as submitted.
 
+## Hugo Maciel Fraga: December 9, 2026 (repository cleanup)
+
+Tool: Claude Code (Claude Sonnet 5.5, Anthropic).
+
+### What the AI produced
+
+- Removed the legacy INST347 Team Counter lab files (`addOne.js`, `getCount.js`, `db.js`,
+  `version.js`, `server.js`, `package.json`, `package-lock.json`, `host.json`) and the unused
+  root `index.html`, `styles.css` and `style.css` prototype files
+- Moved `main.bicep` to `infra/main.bicep`
+- Rewrote the root README to match the current app, and updated AGENTS.md and the docs to match
+
+### Prompts
+
+Edited for clarity and grammar; the meaning is unchanged.
+
+1. "Can you refactor the QuoteLens repository, removing what is not needed and making sure
+   everything is well placed?"
+
+### Checks and responsibility
+
+API tests (55) and web app tests (10) and the web build were run. The deploy workflow was not
+changed. Hugo is responsible for this work as submitted.
+
 ## Other team members
 
 Add your own entries here, with the tool and prompts.
